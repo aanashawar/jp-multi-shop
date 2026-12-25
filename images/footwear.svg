@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Everyday slippers, sandals, and shoes display">
+  <defs>
+    <linearGradient id="fwBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff4ea"/>
+      <stop offset="100%" stop-color="#f4e6d8"/>
+    </linearGradient>
+    <filter id="fwShadow" x="-10%" y="-10%" width="125%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#5c3624" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#fwBg)"/>
+  <circle cx="150" cy="140" r="130" fill="#d97706" fill-opacity="0.08"/>
+  <circle cx="670" cy="480" r="160" fill="#0f4c5c" fill-opacity="0.06"/>
+
+  <!-- Minimal display podiums -->
+  <rect x="82" y="274" width="636" height="18" rx="9" fill="#d3b18a"/>
+  <rect x="82" y="476" width="636" height="18" rx="9" fill="#d3b18a"/>
+
+  <!-- Top Left: White & Navy School / Sports Shoe -->
+  <g filter="url(#fwShadow)" transform="translate(116, 130)">
+    <path d="M0 116 C0 88, 22 70, 56 70 L92 70 L132 32 L156 50 C172 64, 200 72, 232 76 C256 79, 270 96, 270 116 L270 126 C270 136, 262 144, 252 144 L18 144 C8 144, 0 136, 0 126 Z" fill="#0f4c5c"/>
+    <path d="M0 120 L270 120 L270 132 C270 140, 263 144, 254 144 L16 144 C7 144, 0 140, 0 132 Z" fill="#ffffff"/>
+    <path d="M112 52 L144 68 M124 41 L156 57 M136 31 L168 47" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M62 106 Q116 90 174 108" fill="none" stroke="#e6f1f3" stroke-width="6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Top Right: Casual Cream & Amber Sneaker -->
+  <g filter="url(#fwShadow)" transform="translate(446, 146)">
+    <path d="M0 100 C0 74, 22 58, 52 58 L84 58 L118 28 L142 44 C156 56, 182 62, 210 66 C230 68, 240 82, 240 100 L240 112 C240 122, 232 128, 222 128 L18 128 C8 128, 0 122, 0 112 Z" fill="#ffffff"/>
+    <path d="M0 106 L240 106 L240 116 C240 124, 232 128, 224 128 L16 128 C8 128, 0 124, 0 116 Z" fill="#d97706"/>
+    <path d="M18 96 Q68 62 126 96" fill="none" stroke="#d97706" stroke-width="8" stroke-linecap="round"/>
+    <path d="M112 48 L142 62" stroke="#0f4c5c" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Bottom Left: Coral Daily-Wear Slippers Pair (Top View) -->
+  <g filter="url(#fwShadow)" transform="translate(150, 326)">
+    <g transform="rotate(-10 42 74)">
+      <rect x="0" y="0" width="84" height="148" rx="42" fill="#c85a3f"/>
+      <rect x="10" y="10" width="64" height="128" rx="32" fill="#e67e63"/>
+      <path d="M12 66 Q42 36 72 66" fill="none" stroke="#8f301b" stroke-width="10" stroke-linecap="round"/>
+      <line x1="42" y1="30" x2="42" y2="52" stroke="#8f301b" stroke-width="8" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(96, 6) rotate(8 42 74)">
+      <rect x="0" y="0" width="84" height="148" rx="42" fill="#0f4c5c"/>
+      <rect x="10" y="10" width="64" height="128" rx="32" fill="#217286"/>
+      <path d="M12 66 Q42 36 72 66" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round"/>
+      <line x1="42" y1="30" x2="42" y2="52" stroke="#f59e0b" stroke-width="8" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Bottom Right: Comfort Slides / Sandals -->
+  <g filter="url(#fwShadow)" transform="translate(432, 378)">
+    <path d="M0 72 C0 54, 14 44, 34 44 L214 44 C236 44, 250 56, 250 72 L250 86 C250 93, 244 98, 236 98 L14 98 C6 98, 0 93, 0 86 Z" fill="#192228"/>
+    <path d="M0 78 L250 78 L250 88 C250 94, 244 98, 236 98 L14 98 C6 98, 0 94, 0 88 Z" fill="#d97706"/>
+    <path d="M58 46 C76 2, 166 2, 184 46" fill="#0f4c5c"/>
+    <path d="M84 46 C96 18, 146 18, 158 46" fill="#f4e6d8"/>
+  </g>
+</svg>
