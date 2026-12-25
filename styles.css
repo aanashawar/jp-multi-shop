@@ -443,18 +443,46 @@ p { margin: 0; }
 
 /* ---------- Recharge Hub ---------- */
 .recharge-layout { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
-.op-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 1.15rem 0 1rem; }
-.op-tab {
-  padding: 0.5rem 1.05rem;
-  border-radius: 10px;
-  border: 1.5px solid var(--border);
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 0.86rem;
-  cursor: pointer;
+.op-logo-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; margin: 1.15rem 0 1rem; }
+.op-logo-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.38rem;
+  border: 1.5px solid var(--border); background: var(--surface); border-radius: 14px;
+  padding: 0.72rem 0.45rem; cursor: pointer; color: var(--ink);
+  transition: border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
 }
-.op-tab.is-active { background: var(--blue); border-color: var(--blue); color: #ffffff; }
+.op-logo-card:hover { border-color: var(--ink); transform: translateY(-2px); }
+.op-logo-card.is-active { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15); }
+.op-logo-card svg { width: 42px; height: 42px; display: block; }
+.op-logo-card span { font-size: 0.78rem; font-weight: 800; }
+
+.flow-steps {
+  font-size: 0.8rem; line-height: 1.45;
+  background: var(--blue-soft); border: 1px solid var(--blue-border); color: var(--ink);
+  border-radius: 10px; padding: 0.65rem 0.8rem; margin-bottom: 0.9rem;
+}
+
+.panel-border-green { border-top: 3px solid var(--green); }
+
+/* ---------- Relipay Distributor Section ---------- */
+.relipay-layout { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: clamp(1.6rem, 4vw, 3rem); align-items: start; }
+.relipay-brand-row { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.relipay-badge svg { height: 34px; width: auto; display: block; }
+.rp-features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin: 1.2rem 0; }
+.rp-feat { position: relative; padding: 0.75rem 0.85rem 0.75rem 1.05rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; }
+.rp-feat .stat-bar { left: 0.35rem; top: 0.65rem; bottom: 0.65rem; }
+.rp-feat strong { font-size: 0.9rem; font-weight: 800; }
+.rp-feat small { font-size: 0.78rem; color: var(--ink-muted); }
+.rp-docs strong { display: block; font-size: 0.84rem; margin-bottom: 0.45rem; }
+.rp-doc-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.rp-doc-chips span { font-size: 0.77rem; font-weight: 700; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; padding: 0.28rem 0.7rem; }
+
+@media (max-width: 1020px) {
+  .relipay-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .op-logo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rp-features { grid-template-columns: 1fr; }
+}
 .pack-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
 .pack-card {
   border: 1.5px solid var(--border);
