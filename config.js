@@ -29,6 +29,13 @@ window.SHOP_CONFIG = {
   hoursDisplayHi: "सोम – रवि · सुबह 9:00 – रात 9:00 बजे",
 
   // ----------------------------------------------------------
+  // AUTOMATED RECHARGE BACKEND (Cloudflare Worker + D1)
+  // Live API ready at jp-multi-shop-api.jpmultishop.workers.dev
+  // Add RAZORPAY_* and RECHARGE_API_* secrets in Cloudflare to go 100% live!
+  // ----------------------------------------------------------
+  apiBaseUrl: "https://jp-multi-shop-api.jpmultishop.workers.dev",
+
+  // ----------------------------------------------------------
   // UPI PAYMENT QR SETUP
   // Add your REAL UPI ID below (e.g., "yourname@ybl")
   // OR save your standee QR photo in images/ and set upiQrImage.
