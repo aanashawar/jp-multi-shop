@@ -60,7 +60,8 @@
       rechCardTitle: "Recharge Order", rechNumMobile: "10-Digit Mobile Number", rechNumDth: "DTH Subscriber / Customer ID",
       rechAmtLabel: "Amount (₹)", rechUtrLabel: "UPI UTR / Ref (optional)", rechOp: "Operator", rechAmt: "Amount",
       rechStartUpi: "1. Generate Order & Pay UPI", rechWa: "2. Send Order / UTR on WhatsApp", rechToken: "View Token Receipt",
-      rechFlowNote: "2-Step Fast Flow: 1) Generate Order & Pay via UPI → 2) Send Order ID/UTR on WhatsApp so we recharge instantly from our partner portal.",
+      trkTitle: "Track Live Recharge Order", trkBtn: "Check",
+      rechFlowNote: "Automated Backend Connected: Create a real JP-RXXXX Order ID, pay securely (live Razorpay once keys are added), and track status here.",
       rpTag: "RNFI Distributor Desk", rpTitle: "Get Your Own Relipay AEPS Retailer ID",
       rpDesc: "Run a mini-bank at your own shop! JP Multi Shop distributes Relipay (RNFI) Retailer IDs so you can offer Aadhaar Cash Withdrawal (AEPS), Micro ATM, Money Transfer, Recharge, Bill Payments & PAN services and earn commission on every transaction.",
       rpF1: "AEPS Cash Withdrawal", rpF1Sub: "Aadhaar fingerprint & mini statement",
@@ -124,7 +125,8 @@
       rechCardTitle: "रिचार्ज ऑर्डर", rechNumMobile: "10 अंकों का मोबाइल नंबर", rechNumDth: "DTH सब्सक्राइबर ID",
       rechAmtLabel: "राशि (₹)", rechUtrLabel: "UPI UTR / रेफरेंस (वैकल्पिक)", rechOp: "ऑपरेटर", rechAmt: "राशि",
       rechStartUpi: "1. ऑर्डर बनाएँ और UPI भुगतान करें", rechWa: "2. व्हाट्सएप पर ऑर्डर / UTR भेजें", rechToken: "टोकन रसीद देखें",
-      rechFlowNote: "2-स्टेप आसान तरीका: 1) ऑर्डर बनाकर UPI पे करें → 2) व्हाट्सएप पर ऑर्डर ID/UTR भेजें ताकि हम तुरंत रिचार्ज कर दें।",
+      trkTitle: "लाइव रिचार्ज ऑर्डर ट्रैक करें", trkBtn: "चेक करें",
+      rechFlowNote: "ऑटोमेटेड बैकएंड कनेक्टेड: असली JP-RXXXX ऑर्डर बनाएँ, भुगतान करें और यहाँ लाइव स्टेटस देखें।",
       rpTag: "RNFI डिस्ट्रीब्यूटर डेस्क", rpTitle: "अपनी Relipay AEPS रिटेलर ID पाएँ",
       rpDesc: "अपनी दुकान को मिनी-बैंक बनाएँ! JP Multi Shop से Relipay (RNFI) रिटेलर ID लेकर आधार कैश निकासी (AEPS), मिनी ATM, मनी ट्रांसफर, रिचार्ज, बिल भुगतान व पैन कार्ड सेवा से हर ट्रांज़ैक्शन पर कमीशन कमाएँ।",
       rpF1: "AEPS कैश निकासी", rpF1Sub: "आधार फिंगरप्रिंट व मिनी स्टेटमेंट",
@@ -434,7 +436,157 @@
     if (showModal) showTokenSlip(tok);
     return tok;
   }
-  document.getElementById("rechPayUpi")?.addEventListener("click", () => {
+  // ---------- Automated Cloudflare Worker API Integration ----------
+  const API_BASE = (cfg.apiBaseUrl || "").replace(/\/+$/, "");
+
+  async function checkApiHealth() {
+    const badge = document.getElementById("apiHealthBadge");
+    if (!badge || !API_BASE) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/health`);
+      const data = await res.json();
+      if (data.mode === "automated") {
+        badge.textContent = "Auto Recharge LIVE";
+        badge.className = "tag-pill tag-green";
+      } else if (data.mode === "payment_only") {
+        badge.textContent = "Gateway Ready";
+        badge.className = "tag-pill tag-blue";
+      } else {
+        badge.textContent = "API Live · Add Keys";
+        badge.className = "tag-pill tag-blue";
+      }
+    } catch {
+      badge.textContent = "Offline Fallback";
+      badge.className = "tag-pill tag-red";
+    }
+  }
+
+  function renderOrderStatus(order, targetEl) {
+    if (!targetEl) return;
+    const stClass = `st-${String(order.status || "PENDING").toLowerCase()}`;
+    targetEl.hidden = false;
+    targetEl.innerHTML = `
+      <strong>${order.orderId}</strong>
+      <span class="trk-status ${stClass}">${order.status}</span><br/>
+      <span>${order.operator} · ${order.numberMasked} · <strong>₹${order.amountInr}</strong></span>
+      ${order.providerRef ? `<br/><small>Provider Ref: <strong>${order.providerRef}</strong></small>` : ""}
+      ${order.errorMessage ? `<br/><small style="color:var(--red)">${order.errorMessage}</small>` : ""}
+    `;
+  }
+
+  async function lookupOrder(orderId) {
+    const resEl = document.getElementById("trackOrderResult");
+    const clean = (orderId || "").trim().toUpperCase();
+    if (!clean || !API_BASE) { toast("Enter a valid Order ID (e.g. JP-R1A2B3C4)"); return; }
+    if (resEl) { resEl.hidden = false; resEl.textContent = "Checking live status..."; }
+    try {
+      const res = await fetch(`${API_BASE}/api/recharge/orders/${encodeURIComponent(clean)}`);
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        if (resEl) resEl.innerHTML = `<span style="color:var(--red)">${data.error || "Order not found."}</span>`;
+        return;
+      }
+      renderOrderStatus(data.order, resEl);
+    } catch {
+      if (resEl) resEl.innerHTML = `<span style="color:var(--red)">Could not reach status API.</span>`;
+    }
+  }
+
+  document.getElementById("trackOrderBtn")?.addEventListener("click", () => {
+    lookupOrder(document.getElementById("trackOrderInput")?.value);
+  });
+
+  function pollOrderStatus(orderId, attemptsLeft) {
+    if (attemptsLeft <= 0) return;
+    setTimeout(async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/recharge/orders/${encodeURIComponent(orderId)}`);
+        const data = await res.json();
+        if (data.ok && data.order) {
+          renderOrderStatus(data.order, document.getElementById("trackOrderResult"));
+          if (data.order.status === "SUCCESS" || data.order.status === "FAILED") {
+            toast(`Order ${orderId}: ${data.order.status}`);
+            return;
+          }
+        }
+      } catch {}
+      pollOrderStatus(orderId, attemptsLeft - 1);
+    }, 3000);
+  }
+
+  document.getElementById("rechPayUpi")?.addEventListener("click", async () => {
+    const n = rechNum.value.trim();
+    const amt = Number(rechAmt.value || 0);
+    if (!n) { toast(lang === "hi" ? "नंबर या ID लिखें" : "Enter mobile number or DTH ID"); rechNum.focus(); return; }
+
+    // Try real backend order creation first
+    if (API_BASE) {
+      const btn = document.getElementById("rechPayUpi");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch(`${API_BASE}/api/recharge/orders`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ operator: activeOperator, number: n, amount: amt })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          const tok = {
+            id: data.orderId,
+            type: "Recharge Order",
+            items: [{ name: `${activeOperator} Recharge (${n})`, qty: 1, price: amt }],
+            total: amt,
+            note: data.checkout ? "Razorpay verified payment" : "Order saved! Complete payment via UPI/WhatsApp.",
+            date: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+          };
+          activeRechargeToken = tok;
+          tokens.unshift(tok);
+          if (tokens.length > 20) tokens = tokens.slice(0, 20);
+          saveJson("jpTokens", tokens);
+          updateTokenBadge();
+
+          const trackInput = document.getElementById("trackOrderInput");
+          if (trackInput) trackInput.value = data.orderId;
+          renderOrderStatus({ ...data, operator: activeOperator, amountInr: amt }, document.getElementById("trackOrderResult"));
+
+          // If Razorpay live keys are configured on Worker -> launch real Razorpay UPI Checkout!
+          if (data.checkout && data.checkout.provider === "razorpay" && typeof window.Razorpay === "function") {
+            const rzp = new window.Razorpay({
+              key: data.checkout.keyId,
+              amount: data.amountPaise,
+              currency: "INR",
+              name: cfg.shopName || "JP Multi Shop",
+              description: `${activeOperator} Recharge (${data.orderId})`,
+              order_id: data.checkout.razorpayOrderId,
+              handler: function () {
+                toast(`Payment submitted! Verifying ${data.orderId}...`);
+                pollOrderStatus(data.orderId, 12);
+              },
+              prefill: { contact: /^[6-9]\d{9}$/.test(n) ? n : "" },
+              theme: { color: "#0a0a0a" }
+            });
+            rzp.open();
+            if (btn) btn.disabled = false;
+            return;
+          }
+
+          // Otherwise seamlessly fall back to UPI section while keeping real Order ID saved in D1!
+          document.getElementById("upiAmount").value = rechAmt.value;
+          updateUpi();
+          toast(`Order ${data.orderId} saved! Complete payment below.`);
+          document.getElementById("upi").scrollIntoView({ behavior: "smooth" });
+          if (btn) btn.disabled = false;
+          return;
+        } else {
+          toast(data.error || "Could not create order");
+        }
+      } catch {
+        toast("API unreachable — using offline token");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     const tok = makeRechargeOrderToken(false);
     if (!tok) return;
     document.getElementById("upiAmount").value = rechAmt.value;
@@ -843,4 +995,5 @@
   applyTheme();
   applyLang();
   updateUpi();
+  checkApiHealth();
 })();
