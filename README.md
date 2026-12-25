@@ -1,21 +1,20 @@
-# JP Multi Shop — Pro Website
+# JP Multi Shop — Modern White / Black / Red / Green / Blue Website
 
 Official website for **JP Multi Shop** (Karjhousa, Banka, Bihar).
 - **Live Website:** https://aanashawar.github.io/jp-multi-shop/
 - **Phone / WhatsApp:** +91 72776 64545
 - **Google Maps:** https://maps.app.goo.gl/c7LfLahf9LGsqADQA
 
-## Pro Features Included
-- **English / हिंदी instant language switcher** (saved in browser)
-- **Stationery, Slippers & Shoes Catalog** with live search, category filter & **WhatsApp Order Cart Drawer**
-- **Recharge & Bill Finder** (Jio, Airtel, Vi, BSNL & DTH quick plans → WhatsApp / UPI)
-- **UPI Payment Hub** (live scannable QR code generator once you add your `upiId` in `config.js`, or custom QR image via `upiQrImage`, plus Copy UPI ID & Pay in App button)
-- **Digital & CSC Services** (Cash Withdrawal AEPS/Card, Money Transfer, Print/Xerox/Lamination, Online Forms, Photo/Ticket Help)
-- **Form Fill-Up Document Checklist & Service Time Guide**
-- **Shop Gallery, Customer Reviews + Google Rating button, FAQ Accordion & Embedded Google Map**
-- **PWA-ready (`manifest.json` + SVG icon)** & **Mobile Sticky Action Bar**
+## Features
+- **Modern Bento Grid Design** in strict **White, Black, Red, Green & Blue** with **Light / Dark Mode toggle**
+- **Smart Command Search (`Ctrl+K`) & Voice Search** across products, services & recharge operators
+- **Token Slip Generator (`JP-XXXX`)** with printable/PDF receipt, WhatsApp share & saved **My Tokens** history
+- **Product Catalog + Slide-Over Cart Drawer** with bill estimate & WhatsApp order
+- **Recharge & Bill Finder** (Jio, Airtel, Vi, BSNL & DTH)
+- **UPI Payment Hub** (live QR generator once you add `upiId` in `config.js`, or custom QR photo via `upiQrImage`)
+- **English / हिंदी instant language switcher**
+- **Tabbed Smart Desk:** Document Checklist, Time & Fee Guide, Reviews & FAQ
+- **Embedded Google Map** & mobile bottom action bar
 
-## Turning On Your Live UPI Payment QR
-Open `config.js` and add either:
-1. `upiId: "yourname@ybl"` (auto-generates a real scannable QR code + Pay in UPI App button), **OR**
-2. Save your PhonePe/GPay/Paytm standee photo in `images/my-qr.png` and set `upiQrImage: "images/my-qr.png"`.
+## Turn On Live UPI QR
+Open `config.js` and fill in either `upiId: "yourname@ybl"` or `upiQrImage: "images/my-qr.png"`.
