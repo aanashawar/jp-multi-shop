@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jp-multi-shop-api",
+  "main": "worker.js",
+  "compatibility_date": "2026-04-01",
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "jp-multi-shop-db",
+      "database_id": "efb5efe5-795b-4b81-a484-6912730b7a67"
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://aanashawar.github.io,http://localhost:8080,http://127.0.0.1:8080",
+    "SHOP_NAME": "JP Multi Shop"
+  }
+}
