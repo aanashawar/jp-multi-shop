@@ -2,1106 +2,737 @@
   "use strict";
 
   const cfg = window.SHOP_CONFIG || {};
-  let lang = localStorage.getItem("jpShopLang") === "hi" ? "hi" : "en";
+  let lang = localStorage.getItem("jpLang") === "hi" ? "hi" : "en";
+  let theme = localStorage.getItem("jpTheme") === "dark" ? "dark" : "light";
   let activeCategory = "all";
-  let searchQuery = "";
   let activeOperator = Object.keys(cfg.rechargeOperators || {})[0] || "Jio";
   let activeChecklistKey = "aeps";
-  let cart = loadCart();
-  let qrInstance = null;
+  let cart = readJson("jpCart", []);
+  let tokens = readJson("jpTokens", []);
+  let currentToken = null;
 
-  // ---------- Translations Dictionary ----------
+  function readJson(key, fallback) {
+    try {
+      const v = JSON.parse(localStorage.getItem(key) || "null");
+      return Array.isArray(v) ? v : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  function saveJson(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+
+  // ---------- I18N Dictionary ----------
   const I18N = {
     en: {
-      navCatalog: "Shop",
-      navRecharge: "Recharge",
-      navServices: "Services",
-      navPay: "Pay UPI",
-      navForms: "Forms",
-      navContact: "Contact",
-      btnWhatsapp: "WhatsApp",
-      heroTitle: "Your Complete Digital & Daily-Needs Store in Karjhousa.",
-      heroLead:
-        "Withdraw cash safely, shop fresh stationery, slippers & shoes, do instant mobile/DTH recharges, print documents, and get online forms filled accurately — all at one trusted counter.",
-      heroBtnShop: "Browse Catalog",
-      heroBtnPay: "Pay via UPI",
-      heroBtnRecharge: "Recharge Now",
-      stat1: "Core Services",
-      stat2: "All Major Banks",
-      stat3: "Cash & Digital Pay",
-      stat4: "Careful Support",
-      floatTop: "Order ahead on WhatsApp",
-      qCash: "Cash Withdrawal",
-      qCashSub: "AEPS & Mini ATM",
-      qStat: "Stationery",
-      qStatSub: "School & Office",
-      qFoot: "Slippers & Shoes",
-      qFootSub: "All Family Sizes",
-      qRech: "Recharge & Bills",
-      qRechSub: "Jio, Airtel, Vi, DTH",
-      qForm: "Online Forms",
-      qFormSub: "Exams, PAN & More",
-      qPay: "UPI Payment",
-      qPaySub: "Scan QR & Pay",
-      catEyebrow: "Shop Online & Pick Up",
-      catTitle: "Stationery, Slippers & Shoes Catalog",
-      catDesc:
-        "Add items to your cart and send the list straight to our WhatsApp. We'll confirm sizes, stock & final price before pickup.",
-      searchPlaceholder: "Search notebook, slippers, shoes...",
-      fAll: "All Items",
-      fStat: "Stationery",
-      fSlip: "Slippers & Sandals",
-      fShoe: "Shoes",
-      priceNote: "*Sample starting prices — confirm final price at shop",
-      addToCart: "Add to Cart",
-      noProducts: "No matching items found. Send us a WhatsApp message to ask about it!",
-      rechEyebrow: "Instant Recharge Hub",
-      rechTitle: "Mobile, DTH & Bill Recharge Finder",
-      rechDesc:
-        "Choose your operator, pick a quick plan amount (or enter your own), and send the recharge request directly on WhatsApp in seconds.",
-      rechNote: "*Amounts shown are common popular packs. Confirm latest operator benefits on WhatsApp before paying.",
-      rechCardTitle: "Send Recharge Request",
-      rechNumMobile: "10-Digit Mobile Number",
-      rechNumDth: "DTH Subscriber / Customer ID",
-      rechAmtLabel: "Amount (₹)",
-      rechSumOp: "Operator",
-      rechSumAmt: "Amount",
-      rechBtnWa: "Send on WhatsApp",
-      rechBtnUpi: "Open UPI Payment",
-      srvEyebrow: "Digital & Everyday Services",
-      srvTitle: "Banking, Printing & Online Help",
-      srvDesc: "Reliable neighborhood services so you don't have to travel far or wait in long bank queues.",
-      s1Tag: "Banking",
-      s1Title: "Cash Withdrawal (AEPS & Card)",
-      s1Desc: "Instant cash withdrawal using Aadhaar fingerprint (AEPS) or debit/ATM card with receipt support.",
-      s1b1: "All major Indian banks supported",
-      s1b2: "Balance check & mini statement",
-      s1b3: "Safe face-to-face counter service",
-      s2Tag: "Transfers",
-      s2Title: "Money Transfer & Bill Pay",
-      s2Desc: "Quick domestic money transfer assistance, electricity bills, FASTag recharge & gas booking help.",
-      s2b1: "Electricity & water bill payments",
-      s2b2: "FASTag & broadband recharge",
-      s2b3: "Instant confirmation receipt",
-      s3Tag: "Online Forms",
-      s3Title: "Exam, Job & PAN Forms",
-      s3Desc: "Accurate form submission with proper photo/signature resizing and full review before final submit.",
-      s3b1: "SSC, Railway, Police & govt job forms",
-      s3b2: "PAN card new & corrections",
-      s3b3: "Scholarship & college admissions",
-      s4Tag: "Print & Docs",
-      s4Title: "Print, Xerox & Lamination",
-      s4Desc: "Send PDFs or photos on WhatsApp for crisp B&W/color printouts, photocopies, scanning & lamination.",
-      s4b1: "WhatsApp-to-Print convenience",
-      s4b2: "ID & document lamination",
-      s4b3: "Resume typing & certificate print",
-      s5Tag: "Footwear",
-      s5Title: "Slippers, Sandals & Shoes",
-      s5Desc: "Comfortable daily-wear slippers, waterproof slides, school shoes & sports shoes for men, women & kids.",
-      s5b1: "Budget-friendly everyday durability",
-      s5b2: "Easy in-shop size fitting",
-      s5b3: "Reserve your size on WhatsApp",
-      s6Tag: "Travel & Photos",
-      s6Title: "Ticket Help & Photo Services",
-      s6Desc: "Ask at the counter for passport-size photo formatting, digital uploads, and online ticket booking help.",
-      s6b1: "Form-ready photo & signature crop",
-      s6b2: "Document PDF compression",
-      s6b3: "Travel & booking assistance",
-      sAsk: "Ask Availability →",
-      sBrowse: "Browse Catalog →",
-      upiEyebrow: "Fast & Secure Payments",
-      upiTitle: "Pay via UPI — Scan QR or Tap to Pay",
-      upiDesc: "Pay for recharges, stationery orders, slippers & shoes, or form fill-up fees quickly using GPay, PhonePe, Paytm, or BHIM UPI.",
-      upiAmtLabel: "Optional Amount to Pay (₹)",
-      upiCopy: "Copy ID",
-      upiOpenApp: "Pay in UPI App",
-      upiSendShot: "Send Payment Screenshot on WhatsApp",
-      upiVerified: "Direct UPI Payment",
-      qrPendingTitle: "QR Ready to Activate",
-      qrPendingDesc: "Owner: add your real UPI ID (or QR image) in config.js to turn on live scanning.",
-      qrAskWa: "Ask QR on WhatsApp",
-      qrHint: "Never share your UPI PIN or OTP with anyone.",
-      formEyebrow: "Save a Second Trip",
-      formTitle: "Form Fill-Up Guide & Document Checklist",
-      formDesc: "Pick your service to tick off required documents before visiting, and check typical processing times.",
-      chkAeps: "Cash Withdrawal",
-      chkExam: "Exam / Job",
-      chkPan: "PAN Card",
-      chkSch: "Scholarship",
-      chkBtn: "Confirm on WhatsApp",
-      feeTitle: "Typical Service Time & Fee Guide",
-      feeCol1: "Service",
-      feeCol2: "Time",
-      feeCol3: "Charge",
-      feeNote: "*Official government portal fees are separate. Call or WhatsApp to confirm exact charges.",
-      galEyebrow: "Inside JP Multi Shop",
-      galTitle: "One Counter, Every Everyday Need",
-      gal1: "Cash, Online Forms & Recharge",
-      gal2: "Slippers, Sandals & Shoes",
-      gal3: "School & Office Stationery",
-      revEyebrow: "Community Trust",
-      revTitle: "What Local Customers Say",
-      revDesc: "Visited JP Multi Shop recently? Your feedback helps neighbors find trusted local service.",
-      revBtn: "Rate Us on Google ★",
-      faqEyebrow: "Quick Answers",
-      faqTitle: "Frequently Asked Questions",
-      cntEyebrow: "Visit or Contact Us",
-      cntTitle: "Find JP Multi Shop",
-      cntAddrLabel: "Address",
-      cntHoursLabel: "Opening Hours",
-      cntPhoneLabel: "Phone & WhatsApp",
-      btnDirections: "Open Google Maps",
-      btnCall: "Call Now",
-      reqTitle: "Send a Quick Message",
-      reqSub: "Ask about cash availability, shoe size, recharge plan, or form deadline — straight to WhatsApp.",
-      lblName: "Your Name",
-      lblPhone: "Phone (optional)",
-      lblService: "Service Needed",
-      lblDetails: "Details / Items / Size",
-      btnSendWa: "Send on WhatsApp",
-      btnCopy: "Copy",
-      footerTag: "Karjhousa, Banka, Bihar • +91 72776 64545",
-      cartTitle: "Your Order List",
-      cartSub: "Send directly to JP Multi Shop on WhatsApp",
-      cartEmpty: "Your cart is empty. Add notebooks, slippers, or shoes from the catalog!",
-      cartNoteLabel: "Note (shoe size, color, pickup time)",
-      cartTotal: "Estimated Total*",
-      cartSendBtn: "Send Order on WhatsApp",
-      cartClear: "Clear Cart",
-      mCall: "Call",
-      mPay: "Pay UPI",
-      mCart: "Cart"
+      navShop: "Shop", navServices: "Services", navRecharge: "Recharge", navPay: "Pay UPI", navForms: "Forms", navContact: "Contact",
+      searchShort: "Search",
+      heroTitle: "One Modern Shop.\nEvery Daily Need.",
+      heroSub: "Cash withdrawal, school & office stationery, slippers & shoes, mobile/DTH recharge, print & online form fill-up in Karjhousa, Banka, Bihar.",
+      searchPlaceholder: "Search notebooks, slippers, Jio recharge, PAN card...",
+      btnBrowse: "Browse Catalog", btnGetToken: "Get Visit Token", btnPayUpi: "Pay UPI",
+      b1Tag: "Banking", b1Title: "Cash Withdrawal", b1Sub: "AEPS Fingerprint & ATM Card · All Banks",
+      b2Tag: "Instant", b2Title: "Recharge & Bills", b2Sub: "Jio · Airtel · Vi · BSNL · DTH · Power",
+      b3Tag: "Retail", b3Title: "Slippers & Shoes", b3Sub: "Daily Slippers · School & Sports Shoes",
+      b4Tag: "Online Desk", b4Title: "Forms & Stationery", b4Sub: "Govt Exams · PAN · Print · Notebooks",
+      st1: "Cash Withdrawal", st2: "Mobile & DTH Recharge", st3: "In-Shop Pickup & Cart", st4: "Instant Receipt Slips",
+      catEyebrow: "Shop Catalog", catTitle: "Stationery, Slippers & Shoes",
+      catDesc: "Add items to your cart to estimate your bill and generate a Token Slip or WhatsApp order instantly.",
+      fAll: "All", fStat: "Stationery", fSlip: "Slippers", fShoe: "Shoes",
+      addToCart: "Add +", priceNote: "*Sample starting prices shown — confirm exact size, color & final rate at shop or WhatsApp.",
+      srvEyebrow: "Services", srvTitle: "Digital, Banking & Retail Counter",
+      srvDesc: "Color-coded for speed: Green for Banking & Payments, Blue for Online Desk, Red for Retail & Print.",
+      bookSvc: "Book / Ask →",
+      rechEyebrow: "Instant Recharge", rechTitle: "Mobile, DTH & Bill Finder",
+      rechDesc: "Select your operator, tap a quick plan amount (or type any amount), and send straight to WhatsApp or open UPI payment.",
+      rechNote: "*Confirm latest operator plan validity & benefits on WhatsApp before payment.",
+      rechCardTitle: "Recharge Order", rechNumMobile: "10-Digit Mobile Number", rechNumDth: "DTH Subscriber / Customer ID",
+      rechAmtLabel: "Amount (₹)", rechOp: "Operator", rechAmt: "Amount",
+      rechWa: "Send on WhatsApp", rechToken: "Create Token Slip", rechUpi: "Pay via UPI",
+      upiEyebrow: "UPI Payment Hub", upiTitle: "Scan & Pay Directly",
+      upiDesc: "Pay for recharges, stationery, slippers, shoes, or form fees using GPay, PhonePe, Paytm, or BHIM UPI.",
+      upiAmtLabel: "Custom Amount (₹)", upiCopy: "Copy ID", upiOpenApp: "Open UPI App", upiSendShot: "Send Screenshot on WhatsApp",
+      upiSecure: "Direct UPI", qrPendingTitle: "QR Ready to Activate",
+      qrPendingDesc: "Add your real UPI ID or standee image in config.js to turn on live scanning.",
+      qrAskWa: "Ask QR on WhatsApp", qrHint: "Never share your UPI PIN or OTP with anyone.",
+      formEyebrow: "Smart Desk", formTitle: "Form Checklist & Service Guide",
+      formDesc: "Switch tabs to tick required documents or check processing times before you visit.",
+      tabChk: "Document Checklist", tabFees: "Time & Fee Guide", tabReviews: "Reviews", tabFaq: "FAQ",
+      chkAeps: "Cash Withdrawal", chkExam: "Exam / Job", chkPan: "PAN Card", chkSch: "Scholarship", chkToken: "Get Visit Token",
+      feeCol1: "Service", feeCol2: "Typical Time", feeCol3: "Charge",
+      feeNote: "*Official government portal fees are separate. Confirm exact rate at the counter or WhatsApp.",
+      revBtn: "Rate JP Multi Shop on Google",
+      cntEyebrow: "Location & Contact", cntTitle: "Visit JP Multi Shop",
+      cntAddr: "Address", cntHours: "Hours", cntPhone: "Call & WhatsApp",
+      btnDirections: "Google Maps", btnCall: "Call Now",
+      reqTitle: "Quick Inquiry / Visit Booking", reqSub: "Send directly to WhatsApp or generate a printable Token Slip (JP-XXXX).",
+      lblName: "Your Name", lblPhone: "Phone (optional)", lblService: "Service", lblDetails: "Message / Size / List",
+      btnSendWa: "Send WhatsApp", btnCreateToken: "Generate Token",
+      cartTitle: "Order Cart", cartSub: "Build your list & get a Token Slip or WhatsApp order",
+      cartEmpty: "Your cart is empty. Add notebooks, slippers, or shoes!",
+      cartNoteLabel: "Size / Color / Pickup Note", cartTotal: "Estimated Total*",
+      cartTokenBtn: "Generate Token Receipt", cartWaBtn: "Send Order on WhatsApp", cartClear: "Clear Cart",
+      tokSlipTitle: "JP Multi Shop Token Slip", tokWa: "Send to WhatsApp", tokPrint: "Print / Save PDF",
+      myTokTitle: "My Saved Tokens", noTokens: "No saved tokens yet. Place an order or book a visit to generate a JP-XXXX slip.",
+      mCall: "Call", mPay: "Pay", mCart: "Cart"
     },
     hi: {
-      navCatalog: "सामान",
-      navRecharge: "रिचार्ज",
-      navServices: "सेवाएँ",
-      navPay: "UPI भुगतान",
-      navForms: "फॉर्म",
-      navContact: "संपर्क",
-      btnWhatsapp: "व्हाट्सएप",
-      heroTitle: "करझौसा में आपकी डिजिटल और रोज़मर्रा की हर ज़रूरत की एकमात्र दुकान।",
-      heroLead:
-        "सुरक्षित कैश निकासी, स्कूल स्टेशनरी, चप्पल-जूते, तुरंत मोबाइल/DTH रिचार्ज, प्रिंट/ज़ेरॉक्स और सही-सही ऑनलाइन फॉर्म भरने की सुविधा — एक ही भरोसेमंद काउंटर पर।",
-      heroBtnShop: "सामान देखें",
-      heroBtnPay: "UPI से भुगतान करें",
-      heroBtnRecharge: "रिचार्ज करें",
-      stat1: "मुख्य सेवाएँ",
-      stat2: "सभी बड़े बैंक",
-      stat3: "कैश और UPI",
-      stat4: "सावधानी से काम",
-      floatTop: "व्हाट्सएप पर पहले ऑर्डर करें",
-      qCash: "कैश निकासी",
-      qCashSub: "AEPS और मिनी ATM",
-      qStat: "स्टेशनरी",
-      qStatSub: "स्कूल और ऑफिस",
-      qFoot: "चप्पल और जूते",
-      qFootSub: "सभी साइज़ उपलब्ध",
-      qRech: "रिचार्ज और बिल",
-      qRechSub: "Jio, Airtel, Vi, DTH",
-      qForm: "ऑनलाइन फॉर्म",
-      qFormSub: "परीक्षा, पैन व अन्य",
-      qPay: "UPI भुगतान",
-      qPaySub: "QR स्कैन करें",
-      catEyebrow: "ऑनलाइन चुनें और दुकान से लें",
-      catTitle: "स्टेशनरी, चप्पल और जूते कैटलॉग",
-      catDesc:
-        "सामान कार्ट में जोड़ें और लिस्ट सीधे हमारे व्हाट्सएप पर भेजें। हम साइज़, स्टॉक और सही कीमत पहले ही कन्फर्म कर देंगे।",
-      searchPlaceholder: "कॉपी, चप्पल, जूते खोजें...",
-      fAll: "सभी सामान",
-      fStat: "स्टेशनरी",
-      fSlip: "चप्पल और सैंडल",
-      fShoe: "जूते",
-      priceNote: "*अनुमानित शुरुआती कीमत — अंतिम कीमत दुकान पर कन्फर्म करें",
-      addToCart: "कार्ट में जोड़ें",
-      noProducts: "कोई सामान नहीं मिला। पूछने के लिए व्हाट्सएप पर मैसेज करें!",
-      rechEyebrow: "तुरंत रिचार्ज केंद्र",
-      rechTitle: "मोबाइल, DTH और बिल रिचार्ज",
-      rechDesc:
-        "ऑपरेटर चुनें, प्लान की राशि चुनें (या खुद लिखें), और सेकंड में व्हाट्सएप पर रिचार्ज रिक्वेस्ट भेजें।",
-      rechNote: "*यह लोकप्रिय प्लान की राशि है। भुगतान से पहले लेटेस्ट ऑफर व्हाट्सएप पर कन्फर्म करें।",
-      rechCardTitle: "रिचार्ज रिक्वेस्ट भेजें",
-      rechNumMobile: "10 अंकों का मोबाइल नंबर",
-      rechNumDth: "DTH सब्सक्राइबर / कस्टमर ID",
-      rechAmtLabel: "राशि (₹)",
-      rechSumOp: "ऑपरेटर",
-      rechSumAmt: "राशि",
-      rechBtnWa: "व्हाट्सएप पर भेजें",
-      rechBtnUpi: "UPI भुगतान खोलें",
-      srvEyebrow: "डिजिटल और दैनिक सेवाएँ",
-      srvTitle: "बैंकिंग, प्रिंटिंग और ऑनलाइन मदद",
-      srvDesc: "आपके अपने क्षेत्र में भरोसेमंद सेवा — अब लंबी बैंक लाइन या दूर जाने की ज़रूरत नहीं।",
-      s1Tag: "बैंकिंग",
-      s1Title: "कैश निकासी (AEPS और कार्ड)",
-      s1Desc: "आधार फिंगरप्रिंट (AEPS) या ATM/डेबिट कार्ड से तुरंत सुरक्षित कैश निकासी।",
-      s1b1: "सभी प्रमुख भारतीय बैंक समर्थित",
-      s1b2: "बैलेंस चेक और मिनी स्टेटमेंट",
-      s1b3: "काउंटर पर आपके सामने सुरक्षित लेनदेन",
-      s2Tag: "ट्रांसफर",
-      s2Title: "मनी ट्रांसफर और बिल भुगतान",
-      s2Desc: "तुरंत मनी ट्रांसफर, बिजली बिल, FASTag रिचार्ज और गैस बुकिंग में सहायता।",
-      s2b1: "बिजली व पानी बिल भुगतान",
-      s2b2: "FASTag और ब्रॉडबैंड रिचार्ज",
-      s2b3: "तुरंत रसीद और कन्फर्मेशन",
-      s3Tag: "ऑनलाइन फॉर्म",
-      s3Title: "परीक्षा, नौकरी और PAN फॉर्म",
-      s3Desc: "फोटो/हस्ताक्षर साइजिंग और पूरी जाँच के बाद सही-सही ऑनलाइन आवेदन।",
-      s3b1: "SSC, रेलवे, पुलिस व सरकारी फॉर्म",
-      s3b2: "नया पैन कार्ड व सुधार",
-      s3b3: "छात्रवृत्ति व कॉलेज एडमिशन",
-      s4Tag: "प्रिंट और डॉक्स",
-      s4Title: "प्रिंट, ज़ेरॉक्स और लैमिनेशन",
-      s4Desc: "व्हाट्सएप पर PDF या फोटो भेजें और साफ़ ब्लैक/कलर प्रिंट व लैमिनेशन पाएँ।",
-      s4b1: "व्हाट्सएप से तुरंत प्रिंटआउट",
-      s4b2: "ID और दस्तावेज़ लैमिनेशन",
-      s4b3: "रिज़्यूमे टाइपिंग व सर्टिफिकेट प्रिंट",
-      s5Tag: "फुटवियर",
-      s5Title: "चप्पल, सैंडल और जूते",
-      s5Desc: "पुरुष, महिला व बच्चों के लिए टिकाऊ चप्पल, स्लाइड्स, स्कूल शूज़ और स्पोर्ट्स शूज़।",
-      s5b1: "सही दाम में मज़बूत क्वालिटी",
-      s5b2: "दुकान पर आसान साइज़ ट्रायल",
-      s5b3: "व्हाट्सएप पर अपना साइज़ रोकवाएँ",
-      s6Tag: "टिकट व फोटो",
-      s6Title: "टिकट मदद और फोटो सेवा",
-      s6Desc: "पासपोर्ट फोटो फॉर्मेटिंग, ऑनलाइन डॉक्यूमेंट अपलोड और टिकट बुकिंग सहायता।",
-      s6b1: "फॉर्म के लिए सही फोटो व साइन क्रॉप",
-      s6b2: "PDF साइज कम करना",
-      s6b3: "टिकट बुकिंग में सहायता",
-      sAsk: "उपलब्धता पूछें →",
-      sBrowse: "कैटलॉग देखें →",
-      upiEyebrow: "तेज़ और सुरक्षित भुगतान",
-      upiTitle: "UPI से भुगतान करें — QR स्कैन करें",
-      upiDesc: "रिचार्ज, स्टेशनरी, चप्पल-जूते या फॉर्म फीस का भुगतान GPay, PhonePe, Paytm या BHIM से आसानी से करें।",
-      upiAmtLabel: "भुगतान राशि (₹) (वैकल्पिक)",
-      upiCopy: "ID कॉपी करें",
-      upiOpenApp: "UPI ऐप में खोलें",
-      upiSendShot: "व्हाट्सएप पर स्क्रीनशॉट भेजें",
-      upiVerified: "सीधा UPI भुगतान",
-      qrPendingTitle: "QR सक्रिय होने के लिए तैयार",
-      qrPendingDesc: "मालिक के लिए: लाइव QR चालू करने के लिए config.js में अपनी असली UPI ID डालें।",
-      qrAskWa: "व्हाट्सएप पर QR माँगें",
-      qrHint: "अपना UPI पिन या OTP किसी के साथ शेयर न करें।",
-      formEyebrow: "दूसरा चक्कर बचाएँ",
-      formTitle: "फॉर्म गाइड और दस्तावेज़ चेकलिस्ट",
-      formDesc: "आने से पहले ज़रूरी कागज़ात टिक करके चेक कर लें और अनुमानित समय देखें।",
-      chkAeps: "कैश निकासी",
-      chkExam: "परीक्षा / नौकरी",
-      chkPan: "पैन कार्ड",
-      chkSch: "छात्रवृत्ति",
-      chkBtn: "व्हाट्सएप पर कन्फर्म करें",
-      feeTitle: "अनुमानित समय और शुल्क गाइड",
-      feeCol1: "सेवा",
-      feeCol2: "समय",
-      feeCol3: "शुल्क",
-      feeNote: "*सरकारी पोर्टल की फीस अलग से होगी। सटीक शुल्क व्हाट्सएप पर पूछें।",
-      galEyebrow: "JP Multi Shop की झलक",
-      galTitle: "एक काउंटर, हर रोज़ की ज़रूरत",
-      gal1: "कैश, ऑनलाइन फॉर्म और रिचार्ज",
-      gal2: "चप्पल, सैंडल और जूते",
-      gal3: "स्कूल और ऑफिस स्टेशनरी",
-      revEyebrow: "ग्राहकों का भरोसा",
-      revTitle: "हमारे ग्राहक क्या कहते हैं",
-      revDesc: "हाल ही में JP Multi Shop आए थे? आपका रिव्यू दूसरों की मदद करता है।",
-      revBtn: "Google पर रेटिंग दें ★",
-      faqEyebrow: "त्वरित उत्तर",
-      faqTitle: "अक्सर पूछे जाने वाले सवाल",
-      cntEyebrow: "पता और संपर्क",
-      cntTitle: "JP Multi Shop पर आएँ",
-      cntAddrLabel: "पता",
-      cntHoursLabel: "खुलने का समय",
-      cntPhoneLabel: "फोन और व्हाट्सएप",
-      btnDirections: "Google Maps खोलें",
-      btnCall: "कॉल करें",
-      reqTitle: "त्वरित मैसेज भेजें",
-      reqSub: "कैश उपलब्धता, जूते का साइज़, रिचार्ज या फॉर्म की जानकारी सीधे व्हाट्सएप पर पूछें।",
-      lblName: "आपका नाम",
-      lblPhone: "मोबाइल नंबर (वैकल्पिक)",
-      lblService: "सेवा चुनें",
-      lblDetails: "विवरण / सामान / साइज़",
-      btnSendWa: "व्हाट्सएप पर भेजें",
-      btnCopy: "कॉपी",
-      footerTag: "करझौसा, बांका, बिहार • +91 72776 64545",
-      cartTitle: "आपकी ऑर्डर लिस्ट",
-      cartSub: "सीधे JP Multi Shop के व्हाट्सएप पर भेजें",
-      cartEmpty: "आपका कार्ट खाली है। कैटलॉग से कॉपी, चप्पल या जूते जोड़ें!",
-      cartNoteLabel: "नोट (साइज़, रंग, आने का समय)",
-      cartTotal: "अनुमानित कुल*",
-      cartSendBtn: "व्हाट्सएप पर ऑर्डर भेजें",
-      cartClear: "कार्ट खाली करें",
-      mCall: "कॉल",
-      mPay: "UPI पे",
-      mCart: "कार्ट"
+      navShop: "सामान", navServices: "सेवाएँ", navRecharge: "रिचार्ज", navPay: "UPI पे", navForms: "फॉर्म", navContact: "संपर्क",
+      searchShort: "खोजें",
+      heroTitle: "एक आधुनिक दुकान।\nहर रोज़ की ज़रूरत।",
+      heroSub: "करझौसा, बांका, बिहार में कैश निकासी, स्टेशनरी, चप्पल-जूते, मोबाइल/DTH रिचार्ज, प्रिंट और ऑनलाइन फॉर्म भरने की सुविधा।",
+      searchPlaceholder: "कॉपी, चप्पल, Jio रिचार्ज, पैन कार्ड खोजें...",
+      btnBrowse: "सामान देखें", btnGetToken: "विज़िट टोकन लें", btnPayUpi: "UPI भुगतान",
+      b1Tag: "बैंकिंग", b1Title: "कैश निकासी", b1Sub: "AEPS फिंगरप्रिंट व ATM कार्ड · सभी बैंक",
+      b2Tag: "तुरंत", b2Title: "रिचार्ज व बिल", b2Sub: "Jio · Airtel · Vi · BSNL · DTH · बिजली",
+      b3Tag: "रिटेल", b3Title: "चप्पल व जूते", b3Sub: "डेली चप्पल · स्कूल व स्पोर्ट्स शूज़",
+      b4Tag: "ऑनलाइन डेस्क", b4Title: "फॉर्म व स्टेशनरी", b4Sub: "सरकारी परीक्षा · PAN · प्रिंट · कॉपी",
+      st1: "कैश निकासी", st2: "मोबाइल व DTH रिचार्ज", st3: "दुकान पिकअप व कार्ट", st4: "तुरंत रसीद टोकन",
+      catEyebrow: "कैटलॉग", catTitle: "स्टेशनरी, चप्पल और जूते",
+      catDesc: "बिल जानने, टोकन स्लिप बनाने या व्हाट्सएप ऑर्डर भेजने के लिए सामान कार्ट में जोड़ें।",
+      fAll: "सभी", fStat: "स्टेशनरी", fSlip: "चप्पल", fShoe: "जूते",
+      addToCart: "जोड़ें +", priceNote: "*यह अनुमानित शुरुआती कीमत है — अंतिम दर दुकान या व्हाट्सएप पर कन्फर्म करें।",
+      srvEyebrow: "सेवाएँ", srvTitle: "डिजिटल, बैंकिंग और रिटेल काउंटर",
+      srvDesc: "हरा: बैंकिंग व भुगतान · नीला: ऑनलाइन डेस्क · लाल: रिटेल व प्रिंट।",
+      bookSvc: "बुक करें / पूछें →",
+      rechEyebrow: "तुरंत रिचार्ज", rechTitle: "मोबाइल, DTH व बिल फाइंडर",
+      rechDesc: "ऑपरेटर और राशि चुनकर सीधे व्हाट्सएप भेजें या UPI से भुगतान करें।",
+      rechNote: "*भुगतान से पहले लेटेस्ट प्लान व्हाट्सएप पर कन्फर्म करें।",
+      rechCardTitle: "रिचार्ज ऑर्डर", rechNumMobile: "10 अंकों का मोबाइल नंबर", rechNumDth: "DTH सब्सक्राइबर ID",
+      rechAmtLabel: "राशि (₹)", rechOp: "ऑपरेटर", rechAmt: "राशि",
+      rechWa: "व्हाट्सएप पर भेजें", rechToken: "टोकन स्लिप बनाएँ", rechUpi: "UPI भुगतान",
+      upiEyebrow: "UPI भुगतान केंद्र", upiTitle: "सीधे स्कैन और भुगतान करें",
+      upiDesc: "GPay, PhonePe, Paytm या BHIM से रिचार्ज, स्टेशनरी, चप्पल-जूते व फॉर्म फीस भरें।",
+      upiAmtLabel: "राशि (₹) (वैकल्पिक)", upiCopy: "ID कॉपी", upiOpenApp: "UPI ऐप खोलें", upiSendShot: "व्हाट्सएप पर स्क्रीनशॉट भेजें",
+      upiSecure: "सीधा UPI", qrPendingTitle: "QR सक्रिय होने को तैयार",
+      qrPendingDesc: "लाइव QR चालू करने के लिए config.js में असली UPI ID या QR फोटो डालें।",
+      qrAskWa: "व्हाट्सएप पर QR माँगें", qrHint: "अपना UPI पिन या OTP किसी के साथ शेयर न करें।",
+      formEyebrow: "स्मार्ट डेस्क", formTitle: "फॉर्म चेकलिस्ट व सेवा गाइड",
+      formDesc: "आने से पहले ज़रूरी कागज़ात और अनुमानित समय यहाँ देखें।",
+      tabChk: "दस्तावेज़ लिस्ट", tabFees: "समय व शुल्क", tabReviews: "रिव्यू", tabFaq: "सवाल-जवाब",
+      chkAeps: "कैश निकासी", chkExam: "परीक्षा / नौकरी", chkPan: "पैन कार्ड", chkSch: "छात्रवृत्ति", chkToken: "टोकन बनाएँ",
+      feeCol1: "सेवा", feeCol2: "अनुमानित समय", feeCol3: "शुल्क",
+      feeNote: "*सरकारी पोर्टल फीस अलग होगी। सटीक शुल्क दुकान या व्हाट्सएप पर पूछें।",
+      revBtn: "Google पर रेटिंग दें",
+      cntEyebrow: "पता व संपर्क", cntTitle: "JP Multi Shop पर आएँ",
+      cntAddr: "पता", cntHours: "समय", cntPhone: "कॉल व व्हाट्सएप",
+      btnDirections: "Google Maps", btnCall: "कॉल करें",
+      reqTitle: "त्वरित पूछताछ / बुकिंग", reqSub: "सीधे व्हाट्सएप पर भेजें या प्रिंट करने योग्य टोकन स्लिप (JP-XXXX) बनाएँ।",
+      lblName: "आपका नाम", lblPhone: "मोबाइल (वैकल्पिक)", lblService: "सेवा", lblDetails: "मैसेज / साइज़ / लिस्ट",
+      btnSendWa: "व्हाट्सएप भेजें", btnCreateToken: "टोकन बनाएँ",
+      cartTitle: "ऑर्डर कार्ट", cartSub: "लिस्ट बनाकर टोकन या व्हाट्सएप ऑर्डर भेजें",
+      cartEmpty: "आपका कार्ट खाली है। कॉपी, चप्पल या जूते जोड़ें!",
+      cartNoteLabel: "साइज़ / रंग / नोट", cartTotal: "अनुमानित कुल*",
+      cartTokenBtn: "टोकन रसीद बनाएँ", cartWaBtn: "व्हाट्सएप ऑर्डर भेजें", cartClear: "खाली करें",
+      tokSlipTitle: "JP Multi Shop टोकन स्लिप", tokWa: "व्हाट्सएप पर भेजें", tokPrint: "प्रिंट / PDF सेव",
+      myTokTitle: "मेरे सेव टोकन", noTokens: "अभी कोई टोकन सेव नहीं है। ऑर्डर या विज़िट बुक करके JP-XXXX स्लिप बनाएँ।",
+      mCall: "कॉल", mPay: "पे", mCart: "कार्ट"
     }
   };
 
   const CHECKLISTS = {
     aeps: {
-      titleEn: "Cash Withdrawal (AEPS / Card)",
-      titleHi: "कैश निकासी (AEPS / कार्ड)",
-      service: "Cash Withdrawal",
-      itemsEn: [
-        "Aadhaar card or Aadhaar number linked with your bank account",
-        "Bank name you want to withdraw from",
-        "OR ATM / Debit card with PIN for Mini ATM withdrawal",
-        "Mobile number for confirmation"
-      ],
-      itemsHi: [
-        "बैंक से लिंक आधार कार्ड या आधार नंबर",
-        "जिस बैंक से पैसे निकालने हैं उसका नाम",
-        "या मिनी ATM के लिए डेबिट/ATM कार्ड",
-        "जानकारी के लिए मोबाइल नंबर"
-      ],
-      tipEn: "Tip: Never share your OTP or ATM PIN on phone or WhatsApp.",
-      tipHi: "सलाह: फोन या व्हाट्सएप पर कभी भी अपना OTP या ATM पिन न बताएँ।"
+      titleEn: "Cash Withdrawal (AEPS / Card)", titleHi: "कैश निकासी (AEPS / कार्ड)", service: "Cash Withdrawal",
+      itemsEn: ["Aadhaar card or Aadhaar number linked with bank", "Bank name", "OR ATM / Debit card with PIN", "Phone number for SMS"],
+      itemsHi: ["बैंक से लिंक आधार कार्ड या नंबर", "बैंक का नाम", "या ATM / डेबिट कार्ड", "SMS के लिए मोबाइल नंबर"],
+      tipEn: "Security: Never share your OTP or ATM PIN on phone or WhatsApp.",
+      tipHi: "सुरक्षा: फोन या व्हाट्सएप पर कभी OTP या ATM पिन न बताएँ।"
     },
     exam: {
-      titleEn: "Govt Job / Exam Form",
-      titleHi: "सरकारी नौकरी / परीक्षा फॉर्म",
-      service: "Online Form Fill-Up",
-      itemsEn: [
-        "Recent passport-size photo & signature copy",
-        "10th, 12th or graduation marksheets & roll numbers",
-        "Valid ID proof (Aadhaar / Voter ID / PAN)",
-        "Caste/domicile certificate (if applicable) & active mobile/email"
-      ],
-      itemsHi: [
-        "ताज़ा पासपोर्ट फोटो और हस्ताक्षर की कॉपी",
-        "10वीं, 12वीं या ग्रेजुएशन मार्कशीट और रोल नंबर",
-        "पहचान पत्र (आधार / वोटर ID / पैन)",
-        "जाति/निवास प्रमाण पत्र (यदि लागू हो) व चालू मोबाइल/ईमेल"
-      ],
-      tipEn: "Tip: Visit 2–3 days before the deadline to avoid slow portal servers.",
-      tipHi: "सलाह: अंतिम तिथि से 2–3 दिन पहले आएँ ताकि सर्वर की दिक्कत न हो।"
+      titleEn: "Govt Job / Exam Form", titleHi: "सरकारी नौकरी / परीक्षा फॉर्म", service: "Online Form Fill-Up",
+      itemsEn: ["Passport photo & signature copy", "10th/12th/Graduation marksheets", "Valid ID (Aadhaar / Voter / PAN)", "Caste/domicile proof & mobile/email"],
+      itemsHi: ["पासपोर्ट फोटो व हस्ताक्षर कॉपी", "10वीं/12वीं/ग्रेजुएशन मार्कशीट", "पहचान पत्र (आधार / वोटर / पैन)", "जाति/निवास प्रमाण पत्र व मोबाइल/ईमेल"],
+      tipEn: "Visit 2–3 days before the deadline to avoid slow server errors.",
+      tipHi: "अंतिम तिथि से 2–3 दिन पहले आएँ ताकि सर्वर की दिक्कत न हो।"
     },
     pan: {
-      titleEn: "PAN Card (New / Correction)",
-      titleHi: "पैन कार्ड (नया / सुधार)",
-      service: "Online Form Fill-Up",
-      itemsEn: [
-        "Aadhaar card with mobile number linked",
-        "Two recent passport-size photographs",
-        "Proof for name/DOB correction (if updating)",
-        "Old PAN card copy (for correction/reprint)"
-      ],
-      itemsHi: [
-        "मोबाइल नंबर से लिंक आधार कार्ड",
-        "दो ताज़ा पासपोर्ट साइज़ फोटो",
-        "नाम/जन्मतिथि सुधार के लिए प्रमाण पत्र (यदि लागू हो)",
-        "पुराने पैन कार्ड की कॉपी (सुधार/रीप्रिंट के लिए)"
-      ],
-      tipEn: "Tip: Bring the Aadhaar-linked phone for quick OTP verification.",
-      tipHi: "सलाह: तुरंत OTP के लिए आधार से लिंक मोबाइल साथ लाएँ।"
+      titleEn: "PAN Card (New / Correction)", titleHi: "पैन कार्ड (नया / सुधार)", service: "Online Form Fill-Up",
+      itemsEn: ["Aadhaar card linked with active mobile", "Two recent passport photos", "Correction proof (if updating)", "Old PAN copy (for correction/reprint)"],
+      itemsHi: ["चालू मोबाइल से लिंक आधार", "दो ताज़ा पासपोर्ट फोटो", "सुधार प्रमाण पत्र (यदि लागू हो)", "पुराने पैन की कॉपी (यदि सुधार हो)"],
+      tipEn: "Bring the Aadhaar-linked mobile for instant OTP verification.",
+      tipHi: "तुरंत OTP सत्यापन के लिए आधार-लिंक मोबाइल साथ लाएँ।"
     },
     scholarship: {
-      titleEn: "Scholarship & College Admission",
-      titleHi: "छात्रवृत्ति और कॉलेज एडमिशन",
-      service: "Online Form Fill-Up",
-      itemsEn: [
-        "Previous exam marksheet & admission fee receipt",
-        "Income, caste & residence certificates",
-        "Student bank passbook (Account No. & IFSC)",
-        "Aadhaar card, photo & linked mobile number"
-      ],
-      itemsHi: [
-        "पिछली परीक्षा की मार्कशीट और एडमिशन रसीद",
-        "आय, जाति और निवास प्रमाण पत्र",
-        "छात्र का बैंक पासबुक (खाता संख्या व IFSC)",
-        "आधार कार्ड, फोटो और चालू मोबाइल नंबर"
-      ],
-      tipEn: "Tip: Match your name spelling with Aadhaar & bank passbook.",
-      tipHi: "सलाह: नाम की स्पेलिंग आधार और बैंक पासबुक से मिलाकर देखें।"
+      titleEn: "Scholarship & Admission", titleHi: "छात्रवृत्ति व एडमिशन", service: "Online Form Fill-Up",
+      itemsEn: ["Previous marksheet & fee receipt", "Income, caste & residence certificates", "Student bank passbook (A/C & IFSC)", "Aadhaar, photo & mobile"],
+      itemsHi: ["पिछली मार्कशीट व फीस रसीद", "आय, जाति व निवास प्रमाण पत्र", "बैंक पासबुक (खाता नं. व IFSC)", "आधार, फोटो व मोबाइल"],
+      tipEn: "Double-check name spelling against Aadhaar and bank passbook.",
+      tipHi: "नाम की स्पेलिंग आधार और पासबुक से मिलाकर जाँचें।"
     }
   };
 
-  // ---------- Helpers ----------
-  function t(key) {
-    return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
-  }
-
-  function makeWaUrl(msg) {
-    const digits = (cfg.whatsappNumber || "").replace(/\D/g, "");
-    return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
-  }
+  function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k; }
+  function waUrl(msg) { return `https://wa.me/${(cfg.whatsappNumber || "").replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`; }
 
   let toastTimer = null;
-  function showToast(message) {
+  function toast(msg) {
     const el = document.getElementById("toast");
     if (!el) return;
-    el.textContent = message;
+    el.textContent = msg;
     el.classList.add("is-show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("is-show"), 2600);
+    toastTimer = setTimeout(() => el.classList.remove("is-show"), 2500);
   }
 
-  function loadCart() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem("jpShopCart") || "[]");
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
+  // ---------- Theme (Light / Dark) ----------
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", theme);
+    const moon = document.getElementById("themeIconMoon");
+    const sun = document.getElementById("themeIconSun");
+    if (moon && sun) {
+      moon.hidden = theme === "dark";
+      sun.hidden = theme !== "dark";
     }
   }
+  document.getElementById("themeToggle")?.addEventListener("click", () => {
+    theme = theme === "light" ? "dark" : "light";
+    localStorage.setItem("jpTheme", theme);
+    applyTheme();
+    toast(theme === "dark" ? "Dark mode on" : "Light mode on");
+  });
 
-  function saveCart() {
-    try {
-      localStorage.setItem("jpShopCart", JSON.stringify(cart));
-    } catch {
-      // ignore storage errors
-    }
-  }
-
-  // ---------- Static Config Wiring ----------
+  // ---------- Init Static Config ----------
   document.querySelectorAll("[data-config]").forEach((el) => {
-    const key = el.getAttribute("data-config");
-    if (cfg[key]) el.textContent = cfg[key];
+    const k = el.getAttribute("data-config");
+    if (cfg[k]) el.textContent = cfg[k];
   });
-  document.querySelectorAll("[data-config-href]").forEach((el) => {
-    const key = el.getAttribute("data-config-href");
-    if (cfg[key]) el.setAttribute("href", cfg[key]);
-  });
-
-  const yearEl = document.getElementById("year");
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-  ["directionsBtn", "rateGoogleBtn"].forEach((id) => {
+  document.getElementById("year").textContent = new Date().getFullYear();
+  document.getElementById("directionsBtn").href = cfg.mapsUrl;
+  document.getElementById("rateGoogleBtn").href = cfg.reviewUrl || cfg.mapsUrl;
+  const greet = waUrl(`Hello ${cfg.shopName}, I would like to ask about your shop services.`);
+  ["contactWaBtn", "mobileWaBtn", "askQrWaBtn"].forEach((id) => {
     const el = document.getElementById(id);
-    if (!el) return;
-    el.href = id === "rateGoogleBtn" ? cfg.reviewUrl || cfg.mapsUrl : cfg.mapsUrl;
+    if (el) el.href = greet;
   });
-
-  const defaultWa = makeWaUrl(`Hello ${cfg.shopName}, I would like to ask about your shop services.`);
-  ["headerWhatsappBtn", "mobileWaBtn", "askQrWaBtn"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.href = defaultWa;
-  });
-
-  const mapFrame = document.getElementById("googleMapFrame");
-  if (mapFrame && cfg.mapsEmbedQuery) {
-    mapFrame.src = `https://maps.google.com/maps?q=${encodeURIComponent(cfg.mapsEmbedQuery)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
-  }
 
   // Announcement bar
   const annBar = document.getElementById("announcementBar");
-  const annClose = document.getElementById("closeAnnouncement");
-  if (annBar && cfg.showAnnouncement && sessionStorage.getItem("jpHideAnn") !== "1") {
-    annBar.hidden = false;
-  }
-  annClose?.addEventListener("click", () => {
+  if (annBar && cfg.showAnnouncement && sessionStorage.getItem("jpHideTicker") !== "1") annBar.hidden = false;
+  document.getElementById("closeAnnouncement")?.addEventListener("click", () => {
     annBar.hidden = true;
-    sessionStorage.setItem("jpHideAnn", "1");
+    sessionStorage.setItem("jpHideTicker", "1");
   });
 
-  // Live Open / Closed badge
-  function updateOpenBadge() {
+  function updateOpenStatus() {
     const pill = document.getElementById("openStatusPill");
-    const txt = document.getElementById("openStatusText");
-    if (!pill || !txt) return;
-    const hour = new Date().getHours();
-    const isOpen = hour >= cfg.openHour && hour < cfg.closeHour;
-    const hoursLabel = lang === "hi" ? cfg.hoursDisplayHi : cfg.hoursDisplayEn;
-    pill.classList.toggle("is-closed", !isOpen);
-    const prefix = lang === "hi" ? (isOpen ? "अभी खुला है" : "अभी बंद है") : isOpen ? "Open Now" : "Closed Now";
-    txt.textContent = `${prefix} • ${hoursLabel}`;
-
-    const hoursTextEl = document.getElementById("hoursText");
-    if (hoursTextEl) hoursTextEl.textContent = hoursLabel;
+    const text = document.getElementById("openStatusText");
+    const hrsEl = document.getElementById("hoursText");
+    const hr = new Date().getHours();
+    const isOpen = hr >= cfg.openHour && hr < cfg.closeHour;
+    const hLabel = lang === "hi" ? cfg.hoursDisplayHi : cfg.hoursDisplayEn;
+    pill?.classList.toggle("is-closed", !isOpen);
+    if (text) text.textContent = `${lang === "hi" ? (isOpen ? "अभी खुला है" : "अभी बंद है") : isOpen ? "Open Now" : "Closed Now"} · ${hLabel}`;
+    if (hrsEl) hrsEl.textContent = hLabel;
   }
 
   // ---------- Apply Language ----------
-  function applyLanguage() {
+  function applyLang() {
     document.documentElement.lang = lang;
-    const langBtn = document.getElementById("langToggle");
-    if (langBtn) langBtn.textContent = lang === "en" ? "हिंदी" : "EN";
-
+    document.getElementById("langToggle").textContent = lang === "en" ? "हिंदी" : "EN";
     document.querySelectorAll("[data-i18n]").forEach((el) => {
-      const key = el.getAttribute("data-i18n");
-      el.textContent = t(key);
+      const k = el.getAttribute("data-i18n");
+      const val = t(k);
+      if (k === "heroTitle") el.innerHTML = val.replace(/\n/g, "<br />");
+      else el.textContent = val;
     });
-
-    const annText = document.getElementById("announcementText");
-    if (annText) annText.textContent = lang === "hi" ? cfg.announcementHi : cfg.announcementEn;
-
-    const searchInput = document.getElementById("productSearch");
-    if (searchInput) searchInput.placeholder = t("searchPlaceholder");
-
-    updateOpenBadge();
+    document.getElementById("announcementText").textContent = lang === "hi" ? cfg.announcementHi : cfg.announcementEn;
+    document.getElementById("heroQuickSearch").placeholder = t("searchPlaceholder");
+    document.getElementById("globalSearchInput").placeholder = t("searchPlaceholder");
+    updateOpenStatus();
     renderProducts();
-    renderRechargeOperators();
-    renderRechargePacks();
-    updateRechargeSummary();
+    renderServices();
+    renderOperators();
+    renderPacks();
     renderChecklist(activeChecklistKey);
     renderFees();
     renderReviews();
     renderFaqs();
     renderCart();
+    updateTokenBadge();
   }
-
   document.getElementById("langToggle")?.addEventListener("click", () => {
     lang = lang === "en" ? "hi" : "en";
-    localStorage.setItem("jpShopLang", lang);
-    applyLanguage();
-    showToast(lang === "hi" ? "भाषा हिंदी में बदल गई" : "Switched to English");
+    localStorage.setItem("jpLang", lang);
+    applyLang();
+    toast(lang === "hi" ? "हिंदी चालू" : "English enabled");
   });
 
-  // ---------- Mobile Menu ----------
-  const menuToggle = document.getElementById("menuToggle");
-  const mainNav = document.getElementById("mainNav");
-  menuToggle?.addEventListener("click", () => {
-    const open = mainNav.classList.toggle("is-open");
-    menuToggle.setAttribute("aria-expanded", String(open));
+  // Mobile Menu
+  const menuBtn = document.getElementById("menuToggle");
+  const nav = document.getElementById("mainNav");
+  menuBtn?.addEventListener("click", () => {
+    const open = nav.classList.toggle("is-open");
+    menuBtn.setAttribute("aria-expanded", String(open));
   });
-  mainNav?.querySelectorAll("a").forEach((a) => {
-    a.addEventListener("click", () => {
-      mainNav.classList.remove("is-open");
-      menuToggle?.setAttribute("aria-expanded", "false");
-    });
-  });
+  nav?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => nav.classList.remove("is-open")));
 
-  // ---------- Catalog Rendering ----------
-  function catLabel(cat) {
-    if (cat === "stationery") return t("fStat");
-    if (cat === "slippers") return t("fSlip");
-    if (cat === "shoes") return t("fShoe");
-    return cat;
-  }
-
+  // ---------- Catalog ----------
   function renderProducts() {
     const grid = document.getElementById("productsGrid");
-    if (!grid) return;
-    const list = (cfg.products || []).filter((p) => {
-      const catOk = activeCategory === "all" || p.category === activeCategory;
-      const q = searchQuery.toLowerCase();
-      const searchOk =
-        !q ||
-        p.nameEn.toLowerCase().includes(q) ||
-        p.nameHi.toLowerCase().includes(q) ||
-        p.descEn.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q);
-      return catOk && searchOk;
-    });
-
-    if (!list.length) {
-      grid.innerHTML = `<p class="cart-empty" style="grid-column:1/-1">${t("noProducts")}</p>`;
-      return;
-    }
-
-    grid.innerHTML = list
-      .map((p) => {
-        const name = lang === "hi" ? p.nameHi : p.nameEn;
-        const desc = lang === "hi" ? p.descHi : p.descEn;
-        const unit = lang === "hi" ? p.unitHi : p.unitEn;
-        const badge = lang === "hi" ? p.badgeHi : p.badgeEn;
-        return `
-        <article class="product-card">
-          <div class="product-top">
-            <span class="prod-cat">${catLabel(p.category)}</span>
-            <span class="prod-badge">${badge}</span>
-          </div>
-          <h3>${name}</h3>
-          <p>${desc}</p>
-          <div class="product-foot">
-            <div class="prod-price">
-              <strong>₹${p.price}</strong>
-              <span>/ ${unit}</span>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm" data-add-id="${p.id}">${t("addToCart")}</button>
-          </div>
-        </article>`;
-      })
-      .join("");
-
-    grid.querySelectorAll("[data-add-id]").forEach((btn) => {
-      btn.addEventListener("click", () => addToCart(btn.getAttribute("data-add-id")));
-    });
+    const items = (cfg.products || []).filter((p) => activeCategory === "all" || p.category === activeCategory);
+    grid.innerHTML = items.map((p) => {
+      const nm = lang === "hi" ? p.nameHi : p.nameEn;
+      const desc = lang === "hi" ? p.descHi : p.descEn;
+      const unit = lang === "hi" ? p.unitHi : p.unitEn;
+      const badge = lang === "hi" ? p.badgeHi : p.badgeEn;
+      const cLbl = p.category === "stationery" ? t("fStat") : p.category === "slippers" ? t("fSlip") : t("fShoe");
+      const accent = p.accent || "blue";
+      return `
+      <article class="product-card">
+        <div class="prod-top">
+          <span class="prod-cat">${cLbl}</span>
+          <span class="tag-pill tag-${accent}">${badge}</span>
+        </div>
+        <h3>${nm}</h3>
+        <p>${desc}</p>
+        <div class="prod-foot">
+          <div class="prod-price"><strong>₹${p.price}</strong> <small>/ ${unit}</small></div>
+          <button type="button" class="btn btn-black btn-sm" data-add="${p.id}">${t("addToCart")}</button>
+        </div>
+      </article>`;
+    }).join("");
+    grid.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", () => addToCart(b.getAttribute("data-add"))));
   }
 
-  function setCatalogCategory(cat) {
+  function setCat(cat) {
     activeCategory = cat;
-    document.querySelectorAll(".filter-pill").forEach((pill) => {
-      const active = pill.getAttribute("data-cat") === cat;
-      pill.classList.toggle("is-active", active);
-      pill.setAttribute("aria-selected", String(active));
+    document.querySelectorAll("[data-cat]").forEach((c) => {
+      const a = c.getAttribute("data-cat") === cat;
+      c.classList.toggle("is-active", a);
+      c.setAttribute("aria-selected", String(a));
     });
     renderProducts();
   }
+  document.querySelectorAll("[data-cat]").forEach((c) => c.addEventListener("click", () => setCat(c.getAttribute("data-cat"))));
+  document.querySelectorAll("[data-jump-cat]").forEach((el) => el.addEventListener("click", () => setCat(el.getAttribute("data-jump-cat"))));
 
-  document.querySelectorAll(".filter-pill").forEach((pill) => {
-    pill.addEventListener("click", () => setCatalogCategory(pill.getAttribute("data-cat")));
+  // ---------- Services ----------
+  function renderServices() {
+    const grid = document.getElementById("servicesGrid");
+    grid.innerHTML = (cfg.services || []).map((s) => {
+      const tag = lang === "hi" ? s.tagHi : s.tagEn;
+      const title = lang === "hi" ? s.titleHi : s.titleEn;
+      const desc = lang === "hi" ? s.descHi : s.descEn;
+      const pts = (lang === "hi" ? s.pointsHi : s.pointsEn).map((x) => `<li>${x}</li>`).join("");
+      return `
+      <article class="service-card border-${s.color}">
+        <span class="tag-pill tag-${s.color}" style="align-self:flex-start">${tag}</span>
+        <h3>${title}</h3>
+        <p>${desc}</p>
+        <ul class="svc-points">${pts}</ul>
+        <button type="button" class="svc-action" data-book-svc="${s.titleEn}">${t("bookSvc")}</button>
+      </article>`;
+    }).join("");
+    grid.querySelectorAll("[data-book-svc]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const svc = b.getAttribute("data-book-svc");
+        const sel = document.getElementById("serviceType");
+        const msg = document.getElementById("custMessage");
+        if (sel) {
+          const m = Array.from(sel.options).find((o) => o.value.toLowerCase().includes(svc.toLowerCase().split(" ")[0]));
+          if (m) sel.value = m.value;
+        }
+        if (msg) msg.value = `Hi, I want to check availability for ${svc}.`;
+        document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+      });
+    });
+  }
+
+  // ---------- Recharge Hub ----------
+  const rechNum = document.getElementById("rechNumber");
+  const rechAmt = document.getElementById("rechAmount");
+  function renderOperators() {
+    const wrap = document.getElementById("operatorTabs");
+    wrap.innerHTML = Object.keys(cfg.rechargeOperators || {}).map((op) =>
+      `<button type="button" class="op-tab ${op === activeOperator ? "is-active" : ""}" data-op="${op}">${op}</button>`
+    ).join("");
+    wrap.querySelectorAll("[data-op]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeOperator = btn.getAttribute("data-op");
+        const first = cfg.rechargeOperators[activeOperator]?.packs?.[0];
+        if (first) rechAmt.value = first.amount;
+        renderOperators(); renderPacks();
+      });
+    });
+  }
+  function renderPacks() {
+    const data = cfg.rechargeOperators?.[activeOperator];
+    if (!data) return;
+    document.getElementById("rechNumberLabel").textContent = data.type === "dth" ? t("rechNumDth") : t("rechNumMobile");
+    document.getElementById("rechSumOpVal").textContent = activeOperator;
+    document.getElementById("rechSumAmtVal").textContent = `₹${rechAmt.value || 0}`;
+    const cur = Number(rechAmt.value || 0);
+    const grid = document.getElementById("packGrid");
+    grid.innerHTML = data.packs.map((pk) =>
+      `<button type="button" class="pack-card ${cur === pk.amount ? "is-active" : ""}" data-pk="${pk.amount}">
+        <strong>₹${pk.amount}</strong><span>${lang === "hi" ? pk.labelHi : pk.labelEn}</span>
+      </button>`
+    ).join("");
+    grid.querySelectorAll("[data-pk]").forEach((b) => b.addEventListener("click", () => { rechAmt.value = b.getAttribute("data-pk"); renderPacks(); }));
+  }
+  rechAmt?.addEventListener("input", renderPacks);
+  document.getElementById("rechSendWa")?.addEventListener("click", () => {
+    const n = rechNum.value.trim();
+    if (!n) { toast(lang === "hi" ? "नंबर या ID लिखें" : "Enter mobile number or DTH ID"); rechNum.focus(); return; }
+    window.open(waUrl(`Recharge Request\nOperator: ${activeOperator}\nNumber/ID: ${n}\nAmount: ₹${rechAmt.value}`), "_blank", "noopener");
   });
-  document.querySelectorAll("[data-quick-cat]").forEach((el) => {
-    el.addEventListener("click", () => setCatalogCategory(el.getAttribute("data-quick-cat")));
+  document.getElementById("rechTokenBtn")?.addEventListener("click", () => {
+    const n = rechNum.value.trim() || "Walk-in";
+    createToken("Recharge", [{ name: `${activeOperator} Recharge (${n})`, qty: 1, price: Number(rechAmt.value || 0) }], "Confirm latest plan before payment");
   });
-  document.getElementById("productSearch")?.addEventListener("input", (e) => {
-    searchQuery = e.target.value.trim();
-    renderProducts();
+  document.getElementById("rechPayUpi")?.addEventListener("click", () => {
+    document.getElementById("upiAmount").value = rechAmt.value;
+    updateUpi();
+    document.getElementById("upi").scrollIntoView({ behavior: "smooth" });
   });
+
+  // ---------- Dynamic UPI Hub ----------
+  const upiInput = document.getElementById("upiAmount");
+  function buildUpiUri(amt) {
+    const p = new URLSearchParams({ pa: cfg.upiId.trim(), pn: cfg.upiPayeeName || cfg.shopName, cu: "INR", tn: "JP Multi Shop" });
+    if (amt > 0) p.set("am", Number(amt).toFixed(2));
+    return `upi://pay?${p.toString()}`;
+  }
+  function updateUpi() {
+    const amt = Number(upiInput?.value || 0);
+    const hasId = Boolean((cfg.upiId || "").trim());
+    const hasImg = Boolean((cfg.upiQrImage || "").trim());
+    const idRow = document.getElementById("upiIdRow");
+    const payApp = document.getElementById("payInAppBtn");
+    const placeholder = document.getElementById("qrPlaceholder");
+    const canvas = document.getElementById("qrCanvas");
+    const img = document.getElementById("qrCustomImg");
+    document.getElementById("upiConfirmWaBtn").href = waUrl(amt > 0 ? `Hi ${cfg.shopName}, I paid ₹${amt} via UPI. Sending screenshot.` : `Hi ${cfg.shopName}, sending my UPI payment screenshot.`);
+    if (hasId) {
+      idRow.hidden = false;
+      document.getElementById("upiIdDisplay").textContent = cfg.upiId.trim();
+      payApp.hidden = false;
+      payApp.href = buildUpiUri(amt);
+      document.getElementById("qrAmountHint").textContent = amt > 0 ? `Scan to pay ₹${amt} to ${cfg.upiPayeeName || cfg.shopName}.` : t("qrHint");
+    } else { idRow.hidden = true; payApp.hidden = true; }
+    if (hasImg) { placeholder.hidden = true; canvas.hidden = true; img.hidden = false; img.src = cfg.upiQrImage; }
+    else if (hasId && typeof window.QRCode === "function") {
+      placeholder.hidden = true; img.hidden = true; canvas.hidden = false; canvas.innerHTML = "";
+      new window.QRCode(canvas, { text: buildUpiUri(amt), width: 204, height: 204, colorDark: "#0a0a0a", colorLight: "#ffffff" });
+    } else { placeholder.hidden = false; canvas.hidden = true; img.hidden = true; }
+  }
+  upiInput?.addEventListener("input", updateUpi);
+  document.querySelectorAll("[data-upi-amt]").forEach((b) => b.addEventListener("click", () => { upiInput.value = b.getAttribute("data-upi-amt"); updateUpi(); }));
+  document.getElementById("copyUpiBtn")?.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(cfg.upiId); toast("UPI ID copied!"); } catch { toast("Copy failed"); }
+  });
+  window.addEventListener("load", updateUpi);
+
+  // ---------- Smart Desk Tabs (Checklist / Fees / Reviews / FAQ) ----------
+  document.querySelectorAll("[data-desk]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-desk");
+      document.querySelectorAll("[data-desk]").forEach((x) => {
+        const a = x === btn;
+        x.classList.toggle("is-active", a);
+        x.setAttribute("aria-selected", String(a));
+      });
+      document.querySelectorAll(".desk-panel").forEach((p) => p.hidden = p.id !== `desk-${target}`);
+    });
+  });
+
+  function renderChecklist(key) {
+    activeChecklistKey = key;
+    const d = CHECKLISTS[key];
+    document.querySelectorAll("[data-check]").forEach((x) => {
+      const a = x.getAttribute("data-check") === key;
+      x.classList.toggle("is-active", a);
+      x.setAttribute("aria-selected", String(a));
+    });
+    document.getElementById("checklistTitle").textContent = lang === "hi" ? d.titleHi : d.titleEn;
+    document.getElementById("checklistTip").textContent = lang === "hi" ? d.tipHi : d.tipEn;
+    const ul = document.getElementById("checklistItems");
+    ul.innerHTML = (lang === "hi" ? d.itemsHi : d.itemsEn).map((i) => `<li><label><input type="checkbox" /><span>${i}</span></label></li>`).join("");
+    ul.querySelectorAll("input").forEach((c) => c.addEventListener("change", () => c.closest("label").classList.toggle("is-checked", c.checked)));
+  }
+  document.querySelectorAll("[data-check]").forEach((b) => b.addEventListener("click", () => renderChecklist(b.getAttribute("data-check"))));
+  document.getElementById("checklistTokenBtn")?.addEventListener("click", () => {
+    const d = CHECKLISTS[activeChecklistKey];
+    createToken("Service Visit", [{ name: d.titleEn, qty: 1, price: 0 }], "Bringing required documents");
+  });
+
+  function renderFees() {
+    document.getElementById("feeTableBody").innerHTML = (cfg.serviceFees || []).map((r) =>
+      `<tr><td><strong>${lang === "hi" ? r.nameHi : r.nameEn}</strong></td><td>${lang === "hi" ? r.timeHi : r.timeEn}</td><td>${lang === "hi" ? r.feeHi : r.feeEn}</td></tr>`
+    ).join("");
+  }
+  function renderReviews() {
+    document.getElementById("reviewsGrid").innerHTML = (cfg.reviews || []).map((r) =>
+      `<article class="review-card"><div class="stars">${"★".repeat(r.rating)}</div><p>“${lang === "hi" ? r.textHi : r.textEn}”</p><small>${r.name} · ${lang === "hi" ? r.areaHi : r.areaEn}</small></article>`
+    ).join("");
+  }
+  function renderFaqs() {
+    const wrap = document.getElementById("faqList");
+    wrap.innerHTML = (cfg.faqs || []).map((f, i) =>
+      `<div class="faq-item ${i === 0 ? "is-open" : ""}">
+        <button type="button" class="faq-q"><span>${lang === "hi" ? f.qHi : f.qEn}</span><span class="faq-plus">+</span></button>
+        <div class="faq-a">${lang === "hi" ? f.aHi : f.aEn}</div>
+      </div>`
+    ).join("");
+    wrap.querySelectorAll(".faq-q").forEach((b) => b.addEventListener("click", () => b.closest(".faq-item").classList.toggle("is-open")));
+  }
 
   // ---------- Cart Drawer ----------
   const cartDrawer = document.getElementById("cartDrawer");
   const cartBackdrop = document.getElementById("cartBackdrop");
-
-  function openCart() {
-    cartDrawer?.classList.add("is-open");
-    cartDrawer?.setAttribute("aria-hidden", "false");
-    if (cartBackdrop) cartBackdrop.hidden = false;
-  }
-  function closeCart() {
-    cartDrawer?.classList.remove("is-open");
-    cartDrawer?.setAttribute("aria-hidden", "true");
-    if (cartBackdrop) cartBackdrop.hidden = true;
-  }
-
-  document.getElementById("cartOpenBtn")?.addEventListener("click", openCart);
-  document.getElementById("mobileCartBtn")?.addEventListener("click", openCart);
+  function openCart() { cartDrawer.classList.add("is-open"); cartDrawer.setAttribute("aria-hidden", "false"); cartBackdrop.hidden = false; }
+  function closeCart() { cartDrawer.classList.remove("is-open"); cartDrawer.setAttribute("aria-hidden", "true"); cartBackdrop.hidden = true; }
+  ["cartOpenBtn", "mobileCartBtn"].forEach((id) => document.getElementById(id)?.addEventListener("click", openCart));
   document.getElementById("cartCloseBtn")?.addEventListener("click", closeCart);
   cartBackdrop?.addEventListener("click", closeCart);
 
   function addToCart(id) {
-    const prod = (cfg.products || []).find((p) => p.id === id);
-    if (!prod) return;
-    const existing = cart.find((c) => c.id === id);
-    if (existing) existing.qty += 1;
-    else cart.push({ id, qty: 1 });
-    saveCart();
-    renderCart();
-    const nm = lang === "hi" ? prod.nameHi : prod.nameEn;
-    showToast(lang === "hi" ? `जोड़ा गया: ${nm}` : `Added: ${nm}`);
+    const p = (cfg.products || []).find((x) => x.id === id);
+    if (!p) return;
+    const found = cart.find((c) => c.id === id);
+    if (found) found.qty += 1; else cart.push({ id, qty: 1 });
+    saveJson("jpCart", cart); renderCart();
+    toast(lang === "hi" ? `जोड़ा गया: ${p.nameHi}` : `Added: ${p.nameEn}`);
   }
-
-  function updateQty(id, delta) {
+  function changeQty(id, d) {
     const item = cart.find((c) => c.id === id);
     if (!item) return;
-    item.qty += delta;
+    item.qty += d;
     if (item.qty <= 0) cart = cart.filter((c) => c.id !== id);
-    saveCart();
-    renderCart();
+    saveJson("jpCart", cart); renderCart();
   }
-
   function renderCart() {
-    const count = cart.reduce((sum, c) => sum + c.qty, 0);
-    ["cartCount", "mobileCartCount"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = String(count);
-    });
-
+    const count = cart.reduce((s, c) => s + c.qty, 0);
+    document.getElementById("cartCount").textContent = count;
+    document.getElementById("mobileCartCount").textContent = count;
     const body = document.getElementById("cartBody");
-    const totalEl = document.getElementById("cartTotal");
-    if (!body || !totalEl) return;
-
+    let total = 0;
     if (!cart.length) {
-      body.innerHTML = `<div class="cart-empty">${t("cartEmpty")}</div>`;
-      totalEl.textContent = "₹0";
+      body.innerHTML = `<p style="text-align:center;color:var(--ink-muted);padding:2rem 1rem">${t("cartEmpty")}</p>`;
+      document.getElementById("cartTotal").textContent = "₹0";
       return;
     }
-
-    let total = 0;
-    body.innerHTML = cart
-      .map((entry) => {
-        const prod = (cfg.products || []).find((p) => p.id === entry.id);
-        if (!prod) return "";
-        const sub = prod.price * entry.qty;
-        total += sub;
-        const name = lang === "hi" ? prod.nameHi : prod.nameEn;
-        return `
-        <div class="cart-item">
-          <div class="cart-item-info">
-            <strong>${name}</strong>
-            <span>₹${prod.price} × ${entry.qty} = ₹${sub}</span>
-          </div>
-          <div class="qty-controls">
-            <button type="button" data-qty-id="${entry.id}" data-delta="-1" aria-label="Decrease">−</button>
-            <span>${entry.qty}</span>
-            <button type="button" data-qty-id="${entry.id}" data-delta="1" aria-label="Increase">+</button>
-          </div>
-        </div>`;
-      })
-      .join("");
-
-    totalEl.textContent = `₹${total}`;
-    body.querySelectorAll("[data-qty-id]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        updateQty(btn.getAttribute("data-qty-id"), Number(btn.getAttribute("data-delta")));
-      });
-    });
+    body.innerHTML = cart.map((c) => {
+      const p = (cfg.products || []).find((x) => x.id === c.id);
+      if (!p) return "";
+      const sub = p.price * c.qty; total += sub;
+      return `<div class="cart-item">
+        <div><strong>${lang === "hi" ? p.nameHi : p.nameEn}</strong><small>₹${p.price} × ${c.qty} = ₹${sub}</small></div>
+        <div class="qty-box"><button type="button" data-q="${p.id}" data-d="-1">−</button><span>${c.qty}</span><button type="button" data-q="${p.id}" data-d="1">+</button></div>
+      </div>`;
+    }).join("");
+    document.getElementById("cartTotal").textContent = `₹${total}`;
+    body.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => changeQty(b.getAttribute("data-q"), Number(b.getAttribute("data-d")))));
   }
-
-  document.getElementById("cartClearBtn")?.addEventListener("click", () => {
-    cart = [];
-    saveCart();
-    renderCart();
-  });
-
+  document.getElementById("cartClearBtn")?.addEventListener("click", () => { cart = []; saveJson("jpCart", cart); renderCart(); });
   document.getElementById("cartCheckoutBtn")?.addEventListener("click", () => {
-    if (!cart.length) {
-      showToast(lang === "hi" ? "पहले सामान जोड़ें" : "Add items to cart first");
-      return;
-    }
+    if (!cart.length) { toast("Cart is empty"); return; }
     let total = 0;
-    const lines = [`Hello ${cfg.shopName}, I want to order / check stock:`];
-    cart.forEach((entry, idx) => {
-      const prod = (cfg.products || []).find((p) => p.id === entry.id);
-      if (!prod) return;
-      const sub = prod.price * entry.qty;
-      total += sub;
-      lines.push(`${idx + 1}. ${prod.nameEn} × ${entry.qty} (est. ₹${sub})`);
+    const lines = [`Hello ${cfg.shopName}, order request:`];
+    cart.forEach((c, i) => {
+      const p = cfg.products.find((x) => x.id === c.id);
+      if (!p) return;
+      total += p.price * c.qty;
+      lines.push(`${i + 1}. ${p.nameEn} × ${c.qty} (est. ₹${p.price * c.qty})`);
     });
     lines.push(`Estimated Total: ₹${total}`);
-    const note = (document.getElementById("cartNote")?.value || "").trim();
+    const note = document.getElementById("cartNote").value.trim();
     if (note) lines.push(`Note: ${note}`);
-    window.open(makeWaUrl(lines.join("\n")), "_blank", "noopener");
+    window.open(waUrl(lines.join("\n")), "_blank", "noopener");
   });
-
-  // ---------- Recharge Hub ----------
-  const rechNumber = document.getElementById("rechNumber");
-  const rechAmount = document.getElementById("rechAmount");
-
-  function renderRechargeOperators() {
-    const wrap = document.getElementById("operatorTabs");
-    if (!wrap) return;
-    wrap.innerHTML = Object.keys(cfg.rechargeOperators || {})
-      .map((op) => `<button type="button" class="op-tab ${op === activeOperator ? "is-active" : ""}" data-op="${op}" role="tab">${op}</button>`)
-      .join("");
-    wrap.querySelectorAll("[data-op]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeOperator = btn.getAttribute("data-op");
-        const firstPack = cfg.rechargeOperators[activeOperator]?.packs?.[0];
-        if (firstPack && rechAmount) rechAmount.value = firstPack.amount;
-        renderRechargeOperators();
-        renderRechargePacks();
-        updateRechargeSummary();
-      });
+  document.getElementById("cartTokenBtn")?.addEventListener("click", () => {
+    if (!cart.length) { toast("Add items to cart first"); return; }
+    const items = cart.map((c) => {
+      const p = cfg.products.find((x) => x.id === c.id);
+      return { name: p.nameEn, qty: c.qty, price: p.price * c.qty };
     });
-  }
-
-  function renderRechargePacks() {
-    const grid = document.getElementById("packGrid");
-    const opData = cfg.rechargeOperators?.[activeOperator];
-    if (!grid || !opData) return;
-
-    const lbl = document.getElementById("rechNumberLabel");
-    if (lbl) lbl.textContent = opData.type === "dth" ? t("rechNumDth") : t("rechNumMobile");
-
-    const curAmt = Number(rechAmount?.value || 0);
-    grid.innerHTML = opData.packs
-      .map((pk) => {
-        const label = lang === "hi" ? pk.labelHi : pk.labelEn;
-        return `
-        <button type="button" class="pack-card ${curAmt === pk.amount ? "is-active" : ""}" data-pack-amt="${pk.amount}">
-          <strong>₹${pk.amount}</strong>
-          <span>${label}</span>
-        </button>`;
-      })
-      .join("");
-
-    grid.querySelectorAll("[data-pack-amt]").forEach((card) => {
-      card.addEventListener("click", () => {
-        if (rechAmount) rechAmount.value = card.getAttribute("data-pack-amt");
-        renderRechargePacks();
-        updateRechargeSummary();
-      });
-    });
-  }
-
-  function updateRechargeSummary() {
-    const opEl = document.getElementById("rechSumOpVal");
-    const amtEl = document.getElementById("rechSumAmtVal");
-    if (opEl) opEl.textContent = activeOperator;
-    if (amtEl) amtEl.textContent = `₹${rechAmount?.value || 0}`;
-  }
-
-  rechAmount?.addEventListener("input", () => {
-    renderRechargePacks();
-    updateRechargeSummary();
+    closeCart();
+    createToken("Shop Order", items, document.getElementById("cartNote").value.trim());
   });
 
-  document.getElementById("rechSendWa")?.addEventListener("click", () => {
-    const num = (rechNumber?.value || "").trim();
-    const amt = (rechAmount?.value || "").trim();
-    if (!num) {
-      showToast(lang === "hi" ? "नंबर या DTH ID लिखें" : "Please enter mobile number or DTH ID");
-      rechNumber?.focus();
-      return;
-    }
-    const msg = `Hello ${cfg.shopName}, please do a recharge:\nOperator: ${activeOperator}\nNumber/ID: ${num}\nAmount: ₹${amt}`;
-    window.open(makeWaUrl(msg), "_blank", "noopener");
+  // ---------- Token Slip Generator & History ----------
+  function makeTokenId() {
+    const num = Math.floor(1000 + Math.random() * 9000);
+    return `${cfg.tokenPrefix || "JP"}-${num}`;
+  }
+  function updateTokenBadge() {
+    const badge = document.getElementById("tokenCountBadge");
+    if (!badge) return;
+    badge.hidden = tokens.length === 0;
+    badge.textContent = String(tokens.length);
+  }
+  function createToken(type, items, note) {
+    const total = items.reduce((s, i) => s + (i.price || 0), 0);
+    const tok = {
+      id: makeTokenId(),
+      type,
+      items,
+      total,
+      note: note || "",
+      date: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+    };
+    tokens.unshift(tok);
+    if (tokens.length > 20) tokens = tokens.slice(0, 20);
+    saveJson("jpTokens", tokens);
+    updateTokenBadge();
+    showTokenSlip(tok);
+  }
+  function showTokenSlip(tok) {
+    currentToken = tok;
+    const rec = document.getElementById("receiptContent");
+    rec.innerHTML = `
+      <div class="rec-top">
+        <strong style="font-size:1.15rem">${cfg.shopName}</strong><br/>
+        <small>${cfg.locationShort} · ${cfg.phoneDisplay}</small><br/>
+        <span class="rec-id">${tok.id}</span>
+      </div>
+      <div class="rec-row"><span>Type</span><strong>${tok.type}</strong></div>
+      <div class="rec-row"><span>Date</span><span>${tok.date}</span></div>
+      ${tok.items.map((it) => `<div class="rec-row"><span>${it.name}${it.qty > 1 ? ` × ${it.qty}` : ""}</span><strong>${it.price > 0 ? `₹${it.price}` : "Confirm"}</strong></div>`).join("")}
+      ${tok.note ? `<div class="rec-row"><span>Note</span><span>${tok.note}</span></div>` : ""}
+      ${tok.total > 0 ? `<div class="rec-total"><span>Estimated Total*</span><span>₹${tok.total}</span></div>` : ""}
+      <p style="font-size:0.74rem;color:#525252;margin-top:0.75rem;text-align:center">Show this Token ID at the JP Multi Shop counter.</p>
+    `;
+    document.getElementById("tokenModal").hidden = false;
+  }
+  document.getElementById("tokenCloseBtn")?.addEventListener("click", () => { document.getElementById("tokenModal").hidden = true; });
+  document.getElementById("tokenPrintBtn")?.addEventListener("click", () => window.print());
+  document.getElementById("tokenWaBtn")?.addEventListener("click", () => {
+    if (!currentToken) return;
+    const lines = [
+      `JP Multi Shop Token: ${currentToken.id}`,
+      `Type: ${currentToken.type}`,
+      ...currentToken.items.map((i) => `- ${i.name}${i.qty > 1 ? ` × ${i.qty}` : ""}${i.price > 0 ? ` (₹${i.price})` : ""}`),
+      currentToken.total > 0 ? `Est. Total: ₹${currentToken.total}` : null,
+      currentToken.note ? `Note: ${currentToken.note}` : null
+    ].filter(Boolean);
+    window.open(waUrl(lines.join("\n")), "_blank", "noopener");
+  });
+  document.getElementById("heroBookTokenBtn")?.addEventListener("click", () => {
+    document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("custName").focus();
   });
 
-  document.getElementById("rechPayUpi")?.addEventListener("click", () => {
-    const upiAmt = document.getElementById("upiAmount");
-    if (upiAmt && rechAmount?.value) {
-      upiAmt.value = rechAmount.value;
-      updateUpiHub();
+  // My Saved Tokens Modal
+  document.getElementById("tokensOpenBtn")?.addEventListener("click", () => {
+    const list = document.getElementById("myTokensList");
+    if (!tokens.length) list.innerHTML = `<p style="text-align:center;color:var(--ink-muted);padding:1.5rem">${t("noTokens")}</p>`;
+    else {
+      list.innerHTML = tokens.map((tk, i) => `
+        <div class="tok-card">
+          <div><strong>${tk.id} · ${tk.type}</strong><small>${tk.date}${tk.total > 0 ? ` · ₹${tk.total}` : ""}</small></div>
+          <button type="button" class="btn btn-black btn-sm" data-open-tok="${i}">View</button>
+        </div>`).join("");
+      list.querySelectorAll("[data-open-tok]").forEach((b) => b.addEventListener("click", () => {
+        document.getElementById("myTokensModal").hidden = true;
+        showTokenSlip(tokens[Number(b.getAttribute("data-open-tok"))]);
+      }));
     }
-    document.getElementById("upi")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("myTokensModal").hidden = false;
   });
+  document.getElementById("myTokensCloseBtn")?.addEventListener("click", () => { document.getElementById("myTokensModal").hidden = true; });
 
-  // ---------- Dynamic UPI Payment Hub ----------
-  const upiAmountInput = document.getElementById("upiAmount");
-
-  function buildUpiUri(amount) {
-    const pa = (cfg.upiId || "").trim();
-    const pn = (cfg.upiPayeeName || cfg.shopName || "JP Multi Shop").trim();
-    const params = new URLSearchParams({ pa, pn, cu: "INR", tn: "JP Multi Shop Payment" });
-    if (amount && Number(amount) > 0) params.set("am", Number(amount).toFixed(2));
-    return `upi://pay?${params.toString()}`;
-  }
-
-  function updateUpiHub() {
-    const amt = Number(upiAmountInput?.value || 0);
-    const hasId = Boolean((cfg.upiId || "").trim());
-    const hasImg = Boolean((cfg.upiQrImage || "").trim());
-
-    const titleEl = document.getElementById("upiCardTitle");
-    if (titleEl) titleEl.textContent = cfg.upiPayeeName || cfg.shopName;
-
-    const idRow = document.getElementById("upiIdRow");
-    const idDisp = document.getElementById("upiIdDisplay");
-    const payAppBtn = document.getElementById("payInAppBtn");
-    const placeholder = document.getElementById("qrPlaceholder");
-    const qrCanvas = document.getElementById("qrCanvas");
-    const qrImg = document.getElementById("qrCustomImg");
-    const waConfirm = document.getElementById("upiConfirmWaBtn");
-    const hint = document.getElementById("qrAmountHint");
-
-    if (waConfirm) {
-      const note = amt > 0 ? `Hi ${cfg.shopName}, I paid ₹${amt} via UPI. Sharing screenshot.` : `Hi ${cfg.shopName}, I am sharing my UPI payment screenshot.`;
-      waConfirm.href = makeWaUrl(note);
-    }
-
-    if (hasId && idRow && idDisp && payAppBtn) {
-      idRow.hidden = false;
-      idDisp.textContent = cfg.upiId.trim();
-      const uri = buildUpiUri(amt);
-      payAppBtn.hidden = false;
-      payAppBtn.href = uri;
-      if (hint) hint.textContent = amt > 0 ? `Scanning pays ₹${amt} directly to ${cfg.upiPayeeName || cfg.shopName}.` : t("qrHint");
-    } else {
-      if (idRow) idRow.hidden = true;
-      if (payAppBtn) payAppBtn.hidden = true;
-    }
-
-    if (hasImg && qrImg) {
-      placeholder.hidden = true;
-      qrCanvas.hidden = true;
-      qrImg.hidden = false;
-      qrImg.src = cfg.upiQrImage;
-    } else if (hasId && qrCanvas && typeof window.QRCode === "function") {
-      placeholder.hidden = true;
-      qrImg.hidden = true;
-      qrCanvas.hidden = false;
-      qrCanvas.innerHTML = "";
-      qrInstance = new window.QRCode(qrCanvas, {
-        text: buildUpiUri(amt),
-        width: 210,
-        height: 210,
-        colorDark: "#072832",
-        colorLight: "#ffffff"
-      });
-    } else if (placeholder) {
-      placeholder.hidden = false;
-      if (qrCanvas) qrCanvas.hidden = true;
-      if (qrImg) qrImg.hidden = true;
-    }
-  }
-
-  upiAmountInput?.addEventListener("input", updateUpiHub);
-  document.querySelectorAll("[data-upi-amt]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (upiAmountInput) upiAmountInput.value = btn.getAttribute("data-upi-amt");
-      updateUpiHub();
-    });
-  });
-
-  document.getElementById("copyUpiBtn")?.addEventListener("click", async () => {
-    if (!cfg.upiId) return;
-    try {
-      await navigator.clipboard.writeText(cfg.upiId);
-      showToast(lang === "hi" ? "UPI ID कॉपी हो गई!" : "UPI ID copied!");
-    } catch {
-      showToast("Copy failed — select manually");
-    }
-  });
-
-  window.addEventListener("load", updateUpiHub);
-
-  // ---------- Document Checklist & Fees ----------
-  function renderChecklist(key) {
-    const data = CHECKLISTS[key];
-    if (!data) return;
-    activeChecklistKey = key;
-    document.querySelectorAll(".check-tab").forEach((tab) => {
-      const act = tab.getAttribute("data-check") === key;
-      tab.classList.toggle("is-active", act);
-      tab.setAttribute("aria-selected", String(act));
-    });
-    const titleEl = document.getElementById("checklistTitle");
-    const itemsEl = document.getElementById("checklistItems");
-    const tipEl = document.getElementById("checklistTip");
-    if (titleEl) titleEl.textContent = lang === "hi" ? data.titleHi : data.titleEn;
-    if (tipEl) tipEl.textContent = lang === "hi" ? data.tipHi : data.tipEn;
-    if (itemsEl) {
-      const list = lang === "hi" ? data.itemsHi : data.itemsEn;
-      itemsEl.innerHTML = list.map((it) => `<li><label><input type="checkbox" /><span>${it}</span></label></li>`).join("");
-      itemsEl.querySelectorAll("input[type='checkbox']").forEach((box) => {
-        box.addEventListener("change", () => box.closest("label")?.classList.toggle("is-checked", box.checked));
-      });
-    }
-  }
-
-  document.querySelectorAll(".check-tab").forEach((tab) => {
-    tab.addEventListener("click", () => renderChecklist(tab.getAttribute("data-check")));
-  });
-
-  document.getElementById("checklistCta")?.addEventListener("click", () => {
-    const data = CHECKLISTS[activeChecklistKey];
-    prefillRequest(data.service, `Hi, I am checking documents needed for ${data.titleEn}.`);
-  });
-
-  function renderFees() {
-    const tbody = document.getElementById("feeTableBody");
-    if (!tbody) return;
-    tbody.innerHTML = (cfg.serviceFees || [])
-      .map(
-        (row) => `
-      <tr>
-        <td><strong>${lang === "hi" ? row.nameHi : row.nameEn}</strong></td>
-        <td>${lang === "hi" ? row.timeHi : row.timeEn}</td>
-        <td>${lang === "hi" ? row.feeHi : row.feeEn}</td>
-      </tr>`
-      )
-      .join("");
-  }
-
-  // ---------- Reviews & FAQ ----------
-  function renderReviews() {
-    const grid = document.getElementById("reviewsGrid");
-    if (!grid) return;
-    grid.innerHTML = (cfg.reviews || [])
-      .map(
-        (r) => `
-      <article class="review-card">
-        <div class="review-stars" aria-label="${r.rating} out of 5 stars">${"★".repeat(r.rating)}</div>
-        <p>“${lang === "hi" ? r.textHi : r.textEn}”</p>
-        <div class="review-author">
-          <strong>${r.name}</strong> <span>• ${lang === "hi" ? r.areaHi : r.areaEn}</span>
-        </div>
-      </article>`
-      )
-      .join("");
-  }
-
-  function renderFaqs() {
-    const wrap = document.getElementById("faqList");
-    if (!wrap) return;
-    wrap.innerHTML = (cfg.faqs || [])
-      .map(
-        (f, i) => `
-      <div class="faq-item ${i === 0 ? "is-open" : ""}">
-        <button type="button" class="faq-q" aria-expanded="${i === 0}">
-          <span>${lang === "hi" ? f.qHi : f.qEn}</span>
-          <span class="faq-plus" aria-hidden="true">+</span>
-        </button>
-        <div class="faq-a">${lang === "hi" ? f.aHi : f.aEn}</div>
-      </div>`
-      )
-      .join("");
-
-    wrap.querySelectorAll(".faq-q").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const item = btn.closest(".faq-item");
-        const isOpen = item.classList.toggle("is-open");
-        btn.setAttribute("aria-expanded", String(isOpen));
-      });
-    });
-  }
-
-  // ---------- Service Request Form ----------
-  function prefillRequest(service, note) {
-    const sel = document.getElementById("serviceType");
-    const msg = document.getElementById("custMessage");
-    if (sel && service) {
-      const match = Array.from(sel.options).find((o) => o.value === service);
-      if (match) sel.value = service;
-    }
-    if (msg && note) msg.value = note;
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-  }
-
-  document.querySelectorAll("[data-req]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const svc = btn.getAttribute("data-req");
-      prefillRequest(svc, `Hi, I want to check availability for ${svc}.`);
-    });
-  });
-
-  function buildContactMsg() {
-    const name = (document.getElementById("custName")?.value || "").trim();
-    const phone = (document.getElementById("custPhone")?.value || "").trim();
-    const service = document.getElementById("serviceType")?.value || "General";
-    const details = (document.getElementById("custMessage")?.value || "").trim();
+  // ---------- Inquiry Form ----------
+  function getInquiry() {
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const svc = document.getElementById("serviceType").value;
+    const msg = document.getElementById("custMessage").value.trim();
     const fb = document.getElementById("formFeedback");
-
-    if (!name || !details) {
-      if (fb) {
-        fb.textContent = lang === "hi" ? "कृपया अपना नाम और विवरण भरें।" : "Please enter your name and details.";
-        fb.classList.add("is-error");
-      }
-      return null;
-    }
-    if (fb) {
-      fb.textContent = "";
-      fb.classList.remove("is-error");
-    }
-    return [
-      `Hello ${cfg.shopName},`,
-      `Name: ${name}`,
-      phone ? `Phone: ${phone}` : null,
-      `Service: ${service}`,
-      `Details: ${details}`
-    ]
-      .filter(Boolean)
-      .join("\n");
+    if (!name || !msg) { fb.textContent = lang === "hi" ? "कृपया नाम और विवरण भरें।" : "Please enter your name and details."; return null; }
+    fb.textContent = "";
+    return { name, phone, svc, msg };
   }
-
   document.getElementById("requestForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
-    const msg = buildContactMsg();
-    if (!msg) return;
-    window.open(makeWaUrl(msg), "_blank", "noopener");
-    showToast(lang === "hi" ? "व्हाट्सएप खुल रहा है..." : "Opening WhatsApp...");
+    const d = getInquiry();
+    if (!d) return;
+    window.open(waUrl(`Hello ${cfg.shopName}\nName: ${d.name}${d.phone ? `\nPhone: ${d.phone}` : ""}\nService: ${d.svc}\nDetails: ${d.msg}`), "_blank", "noopener");
+  });
+  document.getElementById("genInquiryTokenBtn")?.addEventListener("click", () => {
+    const d = getInquiry();
+    if (!d) return;
+    createToken(d.svc, [{ name: d.msg, qty: 1, price: 0 }], `Customer: ${d.name}${d.phone ? ` (${d.phone})` : ""}`);
   });
 
-  document.getElementById("copyMsgBtn")?.addEventListener("click", async () => {
-    const msg = buildContactMsg();
-    if (!msg) return;
-    try {
-      await navigator.clipboard.writeText(msg);
-      showToast(lang === "hi" ? "मैसेज कॉपी हो गया!" : "Message copied!");
-    } catch {
-      showToast("Could not auto-copy.");
-    }
-  });
+  // ---------- Global Smart Search (Ctrl+K) & Voice Search ----------
+  const searchModal = document.getElementById("searchModal");
+  const gInput = document.getElementById("globalSearchInput");
+  const gResults = document.getElementById("globalSearchResults");
 
-  // ---------- Scroll Reveal ----------
-  const reveals = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08 }
-    );
-    reveals.forEach((el) => io.observe(el));
-  } else {
-    reveals.forEach((el) => el.classList.add("is-visible"));
+  function openSearch(seed) {
+    searchModal.hidden = false;
+    if (typeof seed === "string") gInput.value = seed;
+    renderSearch(gInput.value);
+    setTimeout(() => gInput.focus(), 40);
   }
+  function closeSearch() { searchModal.hidden = true; }
 
-  // ---------- Init ----------
-  applyLanguage();
-  updateUpiHub();
+  document.getElementById("searchOpenBtn")?.addEventListener("click", () => openSearch(""));
+  document.getElementById("searchCloseBtn")?.addEventListener("click", closeSearch);
+  document.getElementById("heroQuickSearch")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); openSearch(e.target.value); }
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(""); }
+    if (e.key === "Escape") { closeSearch(); document.getElementById("tokenModal").hidden = true; document.getElementById("myTokensModal").hidden = true; closeCart(); }
+  });
+
+  function renderSearch(qRaw) {
+    const q = (qRaw || "").trim().toLowerCase();
+    const hits = [];
+    (cfg.products || []).forEach((p) => {
+      if (!q || `${p.nameEn} ${p.nameHi} ${p.category} ${p.descEn}`.toLowerCase().includes(q)) {
+        hits.push({ title: lang === "hi" ? p.nameHi : p.nameEn, sub: `₹${p.price} · ${p.category}`, badge: "Product", color: "red", action: () => { addToCart(p.id); closeSearch(); } });
+      }
+    });
+    (cfg.services || []).forEach((s) => {
+      if (!q || `${s.titleEn} ${s.titleHi} ${s.descEn}`.toLowerCase().includes(q)) {
+        hits.push({ title: lang === "hi" ? s.titleHi : s.titleEn, sub: s.tagEn, badge: "Service", color: s.color, action: () => { closeSearch(); document.getElementById("services").scrollIntoView({ behavior: "smooth" }); } });
+      }
+    });
+    Object.keys(cfg.rechargeOperators || {}).forEach((op) => {
+      if (!q || `${op} recharge dth mobile bill`.toLowerCase().includes(q)) {
+        hits.push({ title: `${op} Recharge`, sub: "Jump to Recharge Hub", badge: "Recharge", color: "blue", action: () => { activeOperator = op; renderOperators(); renderPacks(); closeSearch(); document.getElementById("recharge").scrollIntoView({ behavior: "smooth" }); } });
+      }
+    });
+    const shown = hits.slice(0, 10);
+    gResults.innerHTML = shown.length
+      ? shown.map((h, i) => `<button type="button" class="sr-item" data-sr="${i}"><div><strong>${h.title}</strong><small>${h.sub}</small></div><span class="tag-pill tag-${h.color}">${h.badge}</span></button>`).join("")
+      : `<p style="padding:1.2rem;text-align:center;color:var(--ink-muted)">No matches found.</p>`;
+    gResults.querySelectorAll("[data-sr]").forEach((b) => b.addEventListener("click", () => shown[Number(b.getAttribute("data-sr"))].action()));
+  }
+  gInput?.addEventListener("input", () => renderSearch(gInput.value));
+
+  // Voice Search
+  function startVoice(btn) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast("Voice search not supported in this browser"); return; }
+    const rec = new SR();
+    rec.lang = lang === "hi" ? "hi-IN" : "en-IN";
+    btn.classList.add("is-listening");
+    toast(lang === "hi" ? "बोलिए..." : "Listening...");
+    rec.onresult = (ev) => {
+      const spoken = ev.results?.[0]?.[0]?.transcript || "";
+      document.getElementById("heroQuickSearch").value = spoken;
+      openSearch(spoken);
+    };
+    rec.onend = () => btn.classList.remove("is-listening");
+    rec.onerror = () => { btn.classList.remove("is-listening"); toast("Could not hear — try again"); };
+    rec.start();
+  }
+  document.getElementById("voiceSearchBtn")?.addEventListener("click", (e) => startVoice(e.currentTarget));
+  document.getElementById("modalVoiceBtn")?.addEventListener("click", (e) => startVoice(e.currentTarget));
+
+  // ---------- Modal backdrop click close ----------
+  ["searchModal", "tokenModal", "myTokensModal"].forEach((id) => {
+    const m = document.getElementById(id);
+    m?.addEventListener("click", (e) => { if (e.target === m) m.hidden = true; });
+  });
+
+  // ---------- Boot ----------
+  applyTheme();
+  applyLang();
+  updateUpi();
 })();
