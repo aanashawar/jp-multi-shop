@@ -211,6 +211,20 @@
 
           <div class="op-logo-grid" id="operatorTabs" role="tablist" aria-label="Operators"></div>
           <div class="pack-grid" id="packGrid"></div>
+
+          <!-- Live Cloud Order Status Tracker -->
+          <div class="tracker-card">
+            <div class="tracker-head">
+              <strong data-i18n="trkTitle">Track Live Recharge Order</strong>
+              <span class="tag-pill tag-green" id="apiHealthBadge">Checking API...</span>
+            </div>
+            <div class="tracker-row">
+              <input type="text" id="trackOrderInput" placeholder="Enter Order ID (e.g., JP-R1A2B3C4)" maxlength="16" />
+              <button type="button" id="trackOrderBtn" class="btn btn-black btn-sm" data-i18n="trkBtn">Check</button>
+            </div>
+            <div id="trackOrderResult" class="tracker-result" hidden></div>
+          </div>
+
           <p class="footnote" data-i18n="rechNote">*Confirm latest operator plan validity &amp; benefits on WhatsApp before payment.</p>
         </div>
 
@@ -635,6 +649,7 @@
     <a id="mobileWaBtn" href="https://wa.me/917277664545" target="_blank" rel="noopener" class="mb-item mb-green">WhatsApp</a>
   </nav>
 
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="config.js"></script>
   <script src="script.js"></script>
