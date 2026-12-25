@@ -1,19 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b3d4a" />
-  <title>JP Multi Shop — Cash Withdrawal, Stationery, Footwear, Recharge &amp; Form Fill-Up | Karjhousa, Banka</title>
+  <meta name="theme-color" content="#0a0a0a" />
+  <title>JP Multi Shop — Cash, Stationery, Footwear, Recharge &amp; Online Forms | Karjhousa, Banka</title>
   <meta
     name="description"
-    content="JP Multi Shop in Karjhousa, Banka, Bihar — your one-stop digital & retail store for cash withdrawal (AEPS/Card), school & office stationery, slippers & shoes, mobile/DTH recharge, print/xerox & online form fill-up. Call or WhatsApp +91 72776 64545."
+    content="JP Multi Shop, Karjhousa, Banka, Bihar — Cash withdrawal (AEPS/Card), school & office stationery, slippers & shoes, mobile/DTH recharge, print/xerox & online form fill-up. Call or WhatsApp +91 72776 64545."
   />
   <meta property="og:title" content="JP Multi Shop — Karjhousa, Banka, Bihar" />
-  <meta
-    property="og:description"
-    content="Cash withdrawal, stationery catalog, slippers & shoes, recharge finder, online form fill-up & UPI payments. WhatsApp: +91 72776 64545."
-  />
+  <meta property="og:description" content="Modern one-stop shop for cash withdrawal, stationery, slippers & shoes, recharge, online forms & UPI payments. +91 72776 64545." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://aanashawar.github.io/jp-multi-shop/" />
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg" />
@@ -21,680 +18,538 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Top Announcement / Offers Bar -->
-  <div id="announcementBar" class="announcement-bar" role="region" aria-label="Shop announcement" hidden>
-    <div class="container announcement-inner">
-      <span class="ann-dot" aria-hidden="true"></span>
-      <span id="announcementText">Today at JP Multi Shop: Fast Cash Withdrawal (AEPS), Latest Recharges &amp; Fresh School Stationery Ready!</span>
-      <button type="button" id="closeAnnouncement" class="ann-close" aria-label="Close announcement">&times;</button>
+  <!-- Slim Top Ticker (Black bar + Green/Red/Blue dots) -->
+  <div id="announcementBar" class="ticker-bar" hidden>
+    <div class="container ticker-inner">
+      <span class="rgb-dots" aria-hidden="true">
+        <i class="dot-red"></i><i class="dot-green"></i><i class="dot-blue"></i>
+      </span>
+      <span id="announcementText">Fast AEPS Cash Withdrawal, Latest Recharges &amp; Fresh School Stationery Available Today</span>
+      <button type="button" id="closeAnnouncement" class="ticker-close" aria-label="Dismiss">&times;</button>
     </div>
   </div>
 
-  <!-- Header -->
+  <!-- Crisp Header -->
   <header class="site-header" id="top">
     <div class="container header-inner">
       <a href="#top" class="brand" aria-label="JP Multi Shop Home">
-        <img src="images/favicon.svg" alt="" class="brand-mark" width="40" height="40" />
+        <img src="images/favicon.svg" alt="" class="brand-logo" width="38" height="38" />
         <span class="brand-text">
-          <span class="brand-name" data-config="shopName">JP Multi Shop</span>
-          <span class="brand-sub" data-config="locationShort">Karjhousa, Banka, Bihar</span>
+          <strong data-config="shopName">JP Multi Shop</strong>
+          <small data-config="locationShort">Karjhousa, Banka, Bihar</small>
         </span>
       </a>
 
-      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
-        <a href="#catalog" data-i18n="navCatalog">Shop</a>
-        <a href="#recharge" data-i18n="navRecharge">Recharge</a>
+      <nav class="main-nav" id="mainNav" aria-label="Primary">
+        <a href="#catalog" data-i18n="navShop">Shop</a>
         <a href="#services" data-i18n="navServices">Services</a>
+        <a href="#recharge" data-i18n="navRecharge">Recharge</a>
         <a href="#upi" data-i18n="navPay">Pay UPI</a>
         <a href="#forms" data-i18n="navForms">Forms</a>
         <a href="#contact" data-i18n="navContact">Contact</a>
       </nav>
 
-      <div class="header-actions">
-        <button type="button" id="langToggle" class="lang-btn" aria-label="Switch language">
-          हिंदी
+      <div class="header-tools">
+        <!-- Smart Command Search Button -->
+        <button type="button" id="searchOpenBtn" class="tool-btn search-trigger" aria-label="Search shop">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="search-label" data-i18n="searchShort">Search</span>
+          <kbd>Ctrl K</kbd>
         </button>
 
-        <button type="button" id="cartOpenBtn" class="cart-btn" aria-label="Open order cart">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M3.5 5H5.8L7.6 14.4C7.8 15.3 8.6 16 9.5 16H17.6C18.5 16 19.3 15.4 19.5 14.5L21 8.5H6.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="9.8" cy="19.3" r="1.4" fill="currentColor"/>
-            <circle cx="17.2" cy="19.3" r="1.4" fill="currentColor"/>
-          </svg>
-          <span class="cart-count" id="cartCount">0</span>
+        <!-- My Tokens -->
+        <button type="button" id="tokensOpenBtn" class="icon-btn" title="My Token Slips" aria-label="My Token Slips">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8.5C4 7.4 4.9 6.5 6 6.5H18C19.1 6.5 20 7.4 20 8.5V10.5C18.9 10.5 18 11.4 18 12.5C18 13.6 18.9 14.5 20 14.5V16.5C20 17.6 19.1 18.5 18 18.5H6C4.9 18.5 4 17.6 4 16.5V14.5C5.1 14.5 6 13.6 6 12.5C6 11.4 5.1 10.5 4 10.5V8.5Z" stroke="currentColor" stroke-width="1.9"/><path d="M10 10V15" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2"/></svg>
+          <span class="badge-dot badge-blue" id="tokenCountBadge" hidden>0</span>
         </button>
 
-        <a class="btn btn-accent btn-sm header-wa" id="headerWhatsappBtn" href="https://wa.me/917277664545" target="_blank" rel="noopener" data-i18n="btnWhatsapp">
-          WhatsApp
-        </a>
+        <!-- Language Switch -->
+        <button type="button" id="langToggle" class="pill-btn" aria-label="Switch Language">हिंदी</button>
 
-        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Toggle menu">
-          <span></span><span></span><span></span>
+        <!-- Light / Dark Theme Toggle -->
+        <button type="button" id="themeToggle" class="icon-btn" title="Toggle Dark Mode" aria-label="Toggle light and dark theme">
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.2A8 8 0 0 1 9.8 4a8 8 0 1 0 10.2 10.2Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.5V5M12 19V21.5M4.5 12H2M22 12H19.5M5.6 5.6L7.4 7.4M16.6 16.6L18.4 18.4M18.4 5.6L16.6 7.4M7.4 16.6L5.6 18.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+
+        <!-- Cart Button -->
+        <button type="button" id="cartOpenBtn" class="icon-btn cart-btn" aria-label="Open Cart">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 5H5.8L7.6 14.4C7.8 15.3 8.6 16 9.5 16H17.6C18.5 16 19.3 15.4 19.5 14.5L21 8.5H6.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.8" cy="19.3" r="1.4" fill="currentColor"/><circle cx="17.2" cy="19.3" r="1.4" fill="currentColor"/></svg>
+          <span class="badge-dot badge-red" id="cartCount">0</span>
+        </button>
+
+        <button type="button" id="menuToggle" class="icon-btn menu-toggle" aria-expanded="false" aria-controls="mainNav" aria-label="Toggle Menu">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- Hero Section -->
+    <!-- Ultra-Clean Modern Bento Hero -->
     <section class="hero">
-      <div class="hero-bg-glow" aria-hidden="true"></div>
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="status-pill" id="openStatusPill">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span id="openStatusText">Open Now • Mon – Sun: 9:00 AM – 9:00 PM</span>
+      <div class="container hero-layout">
+        <div class="hero-left">
+          <div class="status-chip" id="openStatusPill">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="openStatusText">Open Now · 9:00 AM – 9:00 PM</span>
           </div>
 
-          <h1 data-i18n="heroTitle">Your Complete Digital &amp; Daily-Needs Store in Karjhousa.</h1>
-          <p class="hero-lead" data-i18n="heroLead">
-            Withdraw cash safely, shop fresh stationery, slippers &amp; shoes, do instant mobile/DTH recharges, print documents, and get online forms filled accurately — all at one trusted counter.
+          <h1 data-i18n="heroTitle">One Modern Shop.<br />Every Daily Need.</h1>
+          <p class="hero-sub" data-i18n="heroSub">
+            Cash withdrawal, school &amp; office stationery, slippers &amp; shoes, mobile/DTH recharge, print &amp; online form fill-up in Karjhousa, Banka, Bihar.
           </p>
 
-          <div class="hero-cta-row">
-            <a href="#catalog" class="btn btn-primary" data-i18n="heroBtnShop">Browse Catalog</a>
-            <a href="#upi" class="btn btn-outline-light" data-i18n="heroBtnPay">Pay via UPI</a>
-            <a href="#recharge" class="btn btn-ghost-light" data-i18n="heroBtnRecharge">Recharge Now</a>
+          <!-- Integrated Search + Voice Bar -->
+          <div class="hero-search-bar">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="text" id="heroQuickSearch" placeholder="Search notebooks, slippers, Jio recharge, PAN card..." aria-label="Quick search" />
+            <button type="button" id="voiceSearchBtn" class="voice-btn" title="Voice Search" aria-label="Voice search">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11.5C5.5 15.1 8.4 18 12 18C15.6 18 18.5 15.1 18.5 11.5M12 18V21.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </button>
           </div>
 
-          <div class="hero-stats" aria-label="Shop highlights">
-            <div class="stat-box">
-              <strong>6+</strong>
-              <span data-i18n="stat1">Core Services</span>
-            </div>
-            <div class="stat-box">
-              <strong>AEPS</strong>
-              <span data-i18n="stat2">All Major Banks</span>
-            </div>
-            <div class="stat-box">
-              <strong>UPI</strong>
-              <span data-i18n="stat3">Cash &amp; Digital Pay</span>
-            </div>
-            <div class="stat-box">
-              <strong>100%</strong>
-              <span data-i18n="stat4">Careful Support</span>
-            </div>
+          <div class="hero-actions">
+            <a href="#catalog" class="btn btn-black" data-i18n="btnBrowse">Browse Catalog</a>
+            <button type="button" class="btn btn-blue" id="heroBookTokenBtn" data-i18n="btnGetToken">Get Visit Token</button>
+            <a href="#upi" class="btn btn-outline" data-i18n="btnPayUpi">Pay UPI</a>
           </div>
         </div>
 
-        <div class="hero-media">
-          <div class="hero-card-shell">
-            <img
-              src="images/hero-shop.svg"
-              alt="JP Multi Shop counter showing stationery, cash withdrawal terminal, mobile recharge, forms, and footwear"
-              class="hero-img"
-            />
-            <div class="hero-float-top">
-              <span class="pulse-dot" aria-hidden="true"></span>
-              <span data-i18n="floatTop">Order ahead on WhatsApp</span>
-            </div>
-            <div class="hero-float-bottom">
-              <div class="float-badge">JP</div>
-              <div>
-                <strong>JP Multi Shop</strong>
-                <span>Karjhousa, Banka • +91 72776 64545</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+        <!-- 4-Card Modern Bento Grid (Black, Green, Blue, Red) -->
+        <div class="bento-grid">
+          <a href="#services" class="bento-card bento-green">
+            <span class="bento-label" data-i18n="b1Tag">Banking</span>
+            <strong data-i18n="b1Title">Cash Withdrawal</strong>
+            <span class="bento-meta" data-i18n="b1Sub">AEPS Fingerprint &amp; ATM Card · All Banks</span>
+            <span class="bento-arrow" aria-hidden="true">&nearr;</span>
+          </a>
 
-    <!-- Quick Jump Strip -->
-    <section class="quick-strip" aria-label="Quick services">
-      <div class="container">
-        <div class="quick-grid">
-          <a href="#services" class="quick-tile">
-            <span class="tile-icon tile-teal" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2.2" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>
-            </span>
-            <strong data-i18n="qCash">Cash Withdrawal</strong>
-            <span data-i18n="qCashSub">AEPS &amp; Mini ATM</span>
+          <a href="#recharge" class="bento-card bento-blue">
+            <span class="bento-label" data-i18n="b2Tag">Instant</span>
+            <strong data-i18n="b2Title">Recharge &amp; Bills</strong>
+            <span class="bento-meta" data-i18n="b2Sub">Jio · Airtel · Vi · BSNL · DTH · Power</span>
+            <span class="bento-arrow" aria-hidden="true">&nearr;</span>
           </a>
-          <a href="#catalog" class="quick-tile" data-quick-cat="stationery">
-            <span class="tile-icon tile-amber" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M14.5 4.5L19.5 9.5L8.5 20.5H3.5V15.5L14.5 4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-            </span>
-            <strong data-i18n="qStat">Stationery</strong>
-            <span data-i18n="qStatSub">School &amp; Office</span>
+
+          <a href="#catalog" class="bento-card bento-red" data-jump-cat="slippers">
+            <span class="bento-label" data-i18n="b3Tag">Retail</span>
+            <strong data-i18n="b3Title">Slippers &amp; Shoes</strong>
+            <span class="bento-meta" data-i18n="b3Sub">Daily Slippers · School &amp; Sports Shoes</span>
+            <span class="bento-arrow" aria-hidden="true">&nearr;</span>
           </a>
-          <a href="#catalog" class="quick-tile" data-quick-cat="slippers">
-            <span class="tile-icon tile-coral" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M4 15.5C4 14 5.2 13 6.7 13H9L12.5 9.5L14.5 11.2C15.5 12 16.8 12.5 18.2 12.5C19.8 12.5 21 13.7 21 15.2V17C21 17.6 20.5 18 19.8 18H5.2C4.5 18 4 17.6 4 17V15.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-            </span>
-            <strong data-i18n="qFoot">Slippers &amp; Shoes</strong>
-            <span data-i18n="qFootSub">All Family Sizes</span>
-          </a>
-          <a href="#recharge" class="quick-tile">
-            <span class="tile-icon tile-blue" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><rect x="7" y="3" width="10" height="18" rx="2.2" stroke="currentColor" stroke-width="1.8"/><path d="M12.5 7L10 11.5H13.8L11.5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
-            <strong data-i18n="qRech">Recharge &amp; Bills</strong>
-            <span data-i18n="qRechSub">Jio, Airtel, Vi, DTH</span>
-          </a>
-          <a href="#forms" class="quick-tile">
-            <span class="tile-icon tile-plum" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M7 3.5H14.5L18.5 7.5V20.5H7V3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 12H15.5M10 15.5H15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            </span>
-            <strong data-i18n="qForm">Online Forms</strong>
-            <span data-i18n="qFormSub">Exams, PAN &amp; More</span>
-          </a>
-          <a href="#upi" class="quick-tile">
-            <span class="tile-icon tile-green" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="14" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.8"/><path d="M14 14H17V17H20M17 20H20V19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            </span>
-            <strong data-i18n="qPay">UPI Payment</strong>
-            <span data-i18n="qPaySub">Scan QR &amp; Pay</span>
+
+          <a href="#forms" class="bento-card bento-black">
+            <span class="bento-label" data-i18n="b4Tag">Online Desk</span>
+            <strong data-i18n="b4Title">Forms &amp; Stationery</strong>
+            <span class="bento-meta" data-i18n="b4Sub">Govt Exams · PAN · Print · Notebooks</span>
+            <span class="bento-arrow" aria-hidden="true">&nearr;</span>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- Interactive Product Catalog + WhatsApp Cart -->
-    <section class="section reveal" id="catalog">
+    <!-- Crisp Color Legend / Trust Strip -->
+    <section class="stats-strip" aria-label="Shop summary">
+      <div class="container stats-grid">
+        <div class="stat-cell"><span class="stat-bar bg-green"></span><strong>AEPS &amp; Card</strong><small data-i18n="st1">Cash Withdrawal</small></div>
+        <div class="stat-cell"><span class="stat-bar bg-blue"></span><strong>Jio · Airtel · Vi</strong><small data-i18n="st2">Mobile &amp; DTH Recharge</small></div>
+        <div class="stat-cell"><span class="stat-bar bg-red"></span><strong>Stationery &amp; Shoes</strong><small data-i18n="st3">In-Shop Pickup &amp; Cart</small></div>
+        <div class="stat-cell"><span class="stat-bar bg-black"></span><strong>Token JP-XXXX</strong><small data-i18n="st4">Instant Receipt Slips</small></div>
+      </div>
+    </section>
+
+    <!-- Catalog Section -->
+    <section class="section" id="catalog">
       <div class="container">
-        <div class="section-head section-head-split">
+        <div class="section-head split-head">
           <div>
-            <span class="eyebrow" data-i18n="catEyebrow">Shop Online &amp; Pick Up</span>
-            <h2 data-i18n="catTitle">Stationery, Slippers &amp; Shoes Catalog</h2>
-            <p class="section-desc" data-i18n="catDesc">Add items to your cart and send the list straight to our WhatsApp. We'll confirm sizes, stock &amp; final price before pickup.</p>
+            <span class="eyebrow text-red" data-i18n="catEyebrow">Shop Catalog</span>
+            <h2 data-i18n="catTitle">Stationery, Slippers &amp; Shoes</h2>
+            <p class="section-desc" data-i18n="catDesc">Add items to your cart to estimate your bill and generate a Token Slip or WhatsApp order instantly.</p>
           </div>
-          <div class="catalog-tools">
-            <input type="search" id="productSearch" class="search-input" placeholder="Search notebook, slippers, shoes..." aria-label="Search products" />
+          <div class="filter-bar" role="tablist" aria-label="Category filter">
+            <button type="button" class="chip is-active" data-cat="all" role="tab" aria-selected="true" data-i18n="fAll">All</button>
+            <button type="button" class="chip" data-cat="stationery" role="tab" aria-selected="false" data-i18n="fStat">Stationery</button>
+            <button type="button" class="chip" data-cat="slippers" role="tab" aria-selected="false" data-i18n="fSlip">Slippers</button>
+            <button type="button" class="chip" data-cat="shoes" role="tab" aria-selected="false" data-i18n="fShoe">Shoes</button>
           </div>
-        </div>
-
-        <div class="filter-row">
-          <div class="filter-bar" role="tablist" aria-label="Filter products">
-            <button type="button" class="filter-pill is-active" data-cat="all" role="tab" aria-selected="true" data-i18n="fAll">All Items</button>
-            <button type="button" class="filter-pill" data-cat="stationery" role="tab" aria-selected="false" data-i18n="fStat">Stationery</button>
-            <button type="button" class="filter-pill" data-cat="slippers" role="tab" aria-selected="false" data-i18n="fSlip">Slippers &amp; Sandals</button>
-            <button type="button" class="filter-pill" data-cat="shoes" role="tab" aria-selected="false" data-i18n="fShoe">Shoes</button>
-          </div>
-          <span class="price-note" data-i18n="priceNote">*Sample starting prices — confirm final price at shop</span>
         </div>
 
         <div class="products-grid" id="productsGrid"></div>
+        <p class="footnote" data-i18n="priceNote">*Sample starting prices shown — confirm exact size, color &amp; final rate at shop or WhatsApp.</p>
       </div>
     </section>
 
-    <!-- Recharge & Bill Payment Finder -->
-    <section class="section section-alt reveal" id="recharge">
-      <div class="container">
-        <div class="recharge-shell">
-          <div class="recharge-copy">
-            <span class="eyebrow" data-i18n="rechEyebrow">Instant Recharge Hub</span>
-            <h2 data-i18n="rechTitle">Mobile, DTH &amp; Bill Recharge Finder</h2>
-            <p data-i18n="rechDesc">Choose your operator, pick a quick plan amount (or enter your own), and send the recharge request directly on WhatsApp in seconds.</p>
-
-            <div class="op-tabs" id="operatorTabs" role="tablist" aria-label="Select recharge operator"></div>
-
-            <div class="pack-grid" id="packGrid"></div>
-            <p class="tiny-note" data-i18n="rechNote">*Amounts shown are common popular packs. Confirm latest operator benefits on WhatsApp before paying.</p>
-          </div>
-
-          <div class="recharge-card">
-            <h3 data-i18n="rechCardTitle">Send Recharge Request</h3>
-            <div class="form-row">
-              <label for="rechNumber" id="rechNumberLabel">10-Digit Mobile Number</label>
-              <input type="tel" id="rechNumber" inputmode="numeric" maxlength="14" placeholder="e.g., 9876543210" />
-            </div>
-            <div class="form-row">
-              <label for="rechAmount" data-i18n="rechAmtLabel">Amount (₹)</label>
-              <input type="number" id="rechAmount" min="10" max="50000" value="299" placeholder="Enter amount" />
-            </div>
-            <div class="rech-summary">
-              <div>
-                <span data-i18n="rechSumOp">Operator</span>
-                <strong id="rechSumOpVal">Jio</strong>
-              </div>
-              <div>
-                <span data-i18n="rechSumAmt">Amount</span>
-                <strong id="rechSumAmtVal">₹299</strong>
-              </div>
-            </div>
-            <div class="rech-actions">
-              <button type="button" id="rechSendWa" class="btn btn-primary btn-block" data-i18n="rechBtnWa">Send on WhatsApp</button>
-              <button type="button" id="rechPayUpi" class="btn btn-outline btn-block" data-i18n="rechBtnUpi">Open UPI Payment</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- All Digital & CSC Services -->
-    <section class="section reveal" id="services">
+    <!-- Services Bento Grid -->
+    <section class="section section-alt" id="services">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow" data-i18n="srvEyebrow">Digital &amp; Everyday Services</span>
-          <h2 data-i18n="srvTitle">Banking, Printing &amp; Online Help</h2>
-          <p class="section-desc" data-i18n="srvDesc">Reliable neighborhood services so you don't have to travel far or wait in long bank queues.</p>
+          <span class="eyebrow text-blue" data-i18n="srvEyebrow">Services</span>
+          <h2 data-i18n="srvTitle">Digital, Banking &amp; Retail Counter</h2>
+          <p class="section-desc" data-i18n="srvDesc">Color-coded for speed: Green for Banking &amp; Payments, Blue for Online Desk, Red for Retail &amp; Print.</p>
         </div>
 
-        <div class="services-grid">
-          <article class="service-card">
-            <span class="service-tag tag-teal" data-i18n="s1Tag">Banking</span>
-            <h3 data-i18n="s1Title">Cash Withdrawal (AEPS &amp; Card)</h3>
-            <p data-i18n="s1Desc">Instant cash withdrawal using Aadhaar fingerprint (AEPS) or debit/ATM card with receipt support.</p>
-            <ul class="mini-list">
-              <li data-i18n="s1b1">All major Indian banks supported</li>
-              <li data-i18n="s1b2">Balance check &amp; mini statement</li>
-              <li data-i18n="s1b3">Safe face-to-face counter service</li>
-            </ul>
-            <button type="button" class="card-action" data-req="Cash Withdrawal" data-i18n="sAsk">Ask Availability &rarr;</button>
-          </article>
+        <div class="services-grid" id="servicesGrid"></div>
+      </div>
+    </section>
 
-          <article class="service-card">
-            <span class="service-tag tag-blue" data-i18n="s2Tag">Transfers</span>
-            <h3 data-i18n="s2Title">Money Transfer &amp; Bill Pay</h3>
-            <p data-i18n="s2Desc">Quick domestic money transfer assistance, electricity bills, FASTag recharge &amp; gas booking help.</p>
-            <ul class="mini-list">
-              <li data-i18n="s2b1">Electricity &amp; water bill payments</li>
-              <li data-i18n="s2b2">FASTag &amp; broadband recharge</li>
-              <li data-i18n="s2b3">Instant confirmation receipt</li>
-            </ul>
-            <button type="button" class="card-action" data-req="Money Transfer / Bill Pay" data-i18n="sAsk">Ask Availability &rarr;</button>
-          </article>
+    <!-- Recharge Hub -->
+    <section class="section" id="recharge">
+      <div class="container recharge-layout">
+        <div>
+          <span class="eyebrow text-blue" data-i18n="rechEyebrow">Instant Recharge</span>
+          <h2 data-i18n="rechTitle">Mobile, DTH &amp; Bill Finder</h2>
+          <p class="section-desc" data-i18n="rechDesc">Select your operator, tap a quick plan amount (or type any amount), and send straight to WhatsApp or open UPI payment.</p>
 
-          <article class="service-card">
-            <span class="service-tag tag-plum" data-i18n="s3Tag">Online Forms</span>
-            <h3 data-i18n="s3Title">Exam, Job &amp; PAN Forms</h3>
-            <p data-i18n="s3Desc">Accurate form submission with proper photo/signature resizing and full review before final submit.</p>
-            <ul class="mini-list">
-              <li data-i18n="s3b1">SSC, Railway, Police &amp; govt job forms</li>
-              <li data-i18n="s3b2">PAN card new &amp; corrections</li>
-              <li data-i18n="s3b3">Scholarship &amp; college admissions</li>
-            </ul>
-            <button type="button" class="card-action" data-req="Online Form Fill-Up" data-i18n="sAsk">Ask Availability &rarr;</button>
-          </article>
+          <div class="op-row" id="operatorTabs" role="tablist" aria-label="Operators"></div>
+          <div class="pack-grid" id="packGrid"></div>
+          <p class="footnote" data-i18n="rechNote">*Confirm latest operator plan validity &amp; benefits on WhatsApp before payment.</p>
+        </div>
 
-          <article class="service-card">
-            <span class="service-tag tag-amber" data-i18n="s4Tag">Print &amp; Docs</span>
-            <h3 data-i18n="s4Title">Print, Xerox &amp; Lamination</h3>
-            <p data-i18n="s4Desc">Send PDFs or photos on WhatsApp for crisp B&amp;W/color printouts, photocopies, scanning &amp; lamination.</p>
-            <ul class="mini-list">
-              <li data-i18n="s4b1">WhatsApp-to-Print convenience</li>
-              <li data-i18n="s4b2">ID &amp; document lamination</li>
-              <li data-i18n="s4b3">Resume typing &amp; certificate print</li>
-            </ul>
-            <button type="button" class="card-action" data-req="Print / Xerox / Lamination" data-i18n="sAsk">Ask Availability &rarr;</button>
-          </article>
-
-          <article class="service-card">
-            <span class="service-tag tag-coral" data-i18n="s5Tag">Footwear</span>
-            <h3 data-i18n="s5Title">Slippers, Sandals &amp; Shoes</h3>
-            <p data-i18n="s5Desc">Comfortable daily-wear slippers, waterproof slides, school shoes &amp; sports shoes for men, women &amp; kids.</p>
-            <ul class="mini-list">
-              <li data-i18n="s5b1">Budget-friendly everyday durability</li>
-              <li data-i18n="s5b2">Easy in-shop size fitting</li>
-              <li data-i18n="s5b3">Reserve your size on WhatsApp</li>
-            </ul>
-            <a href="#catalog" class="card-action" data-quick-cat="slippers" data-i18n="sBrowse">Browse Catalog &rarr;</a>
-          </article>
-
-          <article class="service-card">
-            <span class="service-tag tag-teal" data-i18n="s6Tag">Travel &amp; Photos</span>
-            <h3 data-i18n="s6Title">Ticket Help &amp; Photo Services</h3>
-            <p data-i18n="s6Desc">Ask at the counter for passport-size photo formatting, digital uploads, and online ticket booking help.</p>
-            <ul class="mini-list">
-              <li data-i18n="s6b1">Form-ready photo &amp; signature crop</li>
-              <li data-i18n="s6b2">Document PDF compression</li>
-              <li data-i18n="s6b3">Travel &amp; booking assistance</li>
-            </ul>
-            <button type="button" class="card-action" data-req="Photo / Ticket Help" data-i18n="sAsk">Ask Availability &rarr;</button>
-          </article>
+        <div class="panel-card panel-border-blue">
+          <h3 data-i18n="rechCardTitle">Recharge Order</h3>
+          <div class="field">
+            <label for="rechNumber" id="rechNumberLabel">10-Digit Mobile Number</label>
+            <input type="tel" id="rechNumber" inputmode="numeric" maxlength="14" placeholder="e.g., 9876543210" />
+          </div>
+          <div class="field">
+            <label for="rechAmount" data-i18n="rechAmtLabel">Amount (₹)</label>
+            <input type="number" id="rechAmount" min="10" max="50000" value="299" />
+          </div>
+          <div class="summary-pair">
+            <div><small data-i18n="rechOp">Operator</small><strong id="rechSumOpVal">Jio</strong></div>
+            <div><small data-i18n="rechAmt">Amount</small><strong id="rechSumAmtVal" class="text-blue">₹299</strong></div>
+          </div>
+          <div class="stack-btns">
+            <button type="button" id="rechSendWa" class="btn btn-green btn-block" data-i18n="rechWa">Send on WhatsApp</button>
+            <button type="button" id="rechTokenBtn" class="btn btn-black btn-block" data-i18n="rechToken">Create Token Slip</button>
+            <button type="button" id="rechPayUpi" class="btn btn-outline btn-block" data-i18n="rechUpi">Pay via UPI</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- UPI Payment Hub (Dark Premium Section) -->
-    <section class="section section-dark reveal" id="upi">
-      <div class="container">
-        <div class="upi-grid">
-          <div class="upi-copy">
-            <span class="eyebrow eyebrow-gold" data-i18n="upiEyebrow">Fast &amp; Secure Payments</span>
-            <h2 data-i18n="upiTitle">Pay via UPI — Scan QR or Tap to Pay</h2>
-            <p data-i18n="upiDesc">Pay for recharges, stationery orders, slippers &amp; shoes, or form fill-up fees quickly using GPay, PhonePe, Paytm, or BHIM UPI.</p>
+    <!-- Sleek Black UPI Payment Hub -->
+    <section class="section section-black" id="upi">
+      <div class="container upi-layout">
+        <div>
+          <span class="eyebrow text-green-bright" data-i18n="upiEyebrow">UPI Payment Hub</span>
+          <h2 class="text-white" data-i18n="upiTitle">Scan &amp; Pay Directly</h2>
+          <p class="upi-sub" data-i18n="upiDesc">Pay for recharges, stationery, slippers, shoes, or form fees using GPay, PhonePe, Paytm, or BHIM UPI.</p>
 
-            <div class="amount-box">
-              <label for="upiAmount" data-i18n="upiAmtLabel">Optional Amount to Pay (₹)</label>
-              <div class="amount-input-row">
-                <input type="number" id="upiAmount" min="1" max="100000" placeholder="e.g., 199" />
-                <div class="amount-chips">
-                  <button type="button" data-upi-amt="50">₹50</button>
-                  <button type="button" data-upi-amt="100">₹100</button>
-                  <button type="button" data-upi-amt="299">₹299</button>
-                  <button type="button" data-upi-amt="500">₹500</button>
-                </div>
+          <div class="upi-amount-wrap">
+            <label for="upiAmount" data-i18n="upiAmtLabel">Custom Amount (₹)</label>
+            <div class="upi-amount-row">
+              <input type="number" id="upiAmount" min="1" max="100000" placeholder="e.g., 299" />
+              <div class="upi-chips">
+                <button type="button" data-upi-amt="50">₹50</button>
+                <button type="button" data-upi-amt="100">₹100</button>
+                <button type="button" data-upi-amt="299">₹299</button>
+                <button type="button" data-upi-amt="500">₹500</button>
               </div>
             </div>
-
-            <div class="upi-id-row" id="upiIdRow" hidden>
-              <div>
-                <span class="upi-label">UPI ID</span>
-                <strong id="upiIdDisplay"></strong>
-              </div>
-              <button type="button" id="copyUpiBtn" class="btn btn-sm btn-accent" data-i18n="upiCopy">Copy ID</button>
-            </div>
-
-            <div class="upi-actions">
-              <a id="payInAppBtn" class="btn btn-primary-gold" href="#contact" hidden data-i18n="upiOpenApp">Pay in UPI App</a>
-              <a id="upiConfirmWaBtn" class="btn btn-outline-light" href="https://wa.me/917277664545" target="_blank" rel="noopener" data-i18n="upiSendShot">Send Payment Screenshot on WhatsApp</a>
-            </div>
-
-            <div class="upi-badges">
-              <span>GPay</span>
-              <span>PhonePe</span>
-              <span>Paytm</span>
-              <span>BHIM</span>
-              <span>Cash at Shop</span>
-            </div>
           </div>
 
-          <div class="upi-qr-card">
-            <div class="qr-card-head">
-              <strong id="upiCardTitle">JP Multi Shop</strong>
-              <span data-i18n="upiVerified">Direct UPI Payment</span>
-            </div>
-
-            <div class="qr-frame" id="qrFrame">
-              <!-- Live QR rendered here when upiId or upiQrImage is configured -->
-              <div class="qr-placeholder" id="qrPlaceholder">
-                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                  <rect x="6" y="6" width="20" height="20" rx="3" stroke="currentColor" stroke-width="4"/>
-                  <rect x="13" y="13" width="6" height="6" fill="currentColor"/>
-                  <rect x="38" y="6" width="20" height="20" rx="3" stroke="currentColor" stroke-width="4"/>
-                  <rect x="45" y="13" width="6" height="6" fill="currentColor"/>
-                  <rect x="6" y="38" width="20" height="20" rx="3" stroke="currentColor" stroke-width="4"/>
-                  <rect x="13" y="45" width="6" height="6" fill="currentColor"/>
-                  <rect x="38" y="38" width="8" height="8" fill="currentColor"/>
-                  <rect x="50" y="38" width="8" height="8" fill="currentColor"/>
-                  <rect x="38" y="50" width="8" height="8" fill="currentColor"/>
-                  <rect x="50" y="50" width="8" height="8" fill="currentColor"/>
-                </svg>
-                <strong data-i18n="qrPendingTitle">QR Ready to Activate</strong>
-                <p data-i18n="qrPendingDesc">Owner: add your real UPI ID (or QR image) in <code>config.js</code> to turn on live scanning.</p>
-                <a id="askQrWaBtn" class="btn btn-primary btn-sm" href="https://wa.me/917277664545" target="_blank" rel="noopener" data-i18n="qrAskWa">Ask QR on WhatsApp</a>
-              </div>
-              <div id="qrCanvas" class="qr-canvas" hidden></div>
-              <img id="qrCustomImg" class="qr-custom-img" alt="JP Multi Shop UPI Payment QR Code" hidden />
-            </div>
-
-            <p class="qr-footnote" id="qrAmountHint" data-i18n="qrHint">Never share your UPI PIN or OTP with anyone.</p>
+          <div class="upi-id-box" id="upiIdRow" hidden>
+            <div><small>UPI ID</small><strong id="upiIdDisplay"></strong></div>
+            <button type="button" id="copyUpiBtn" class="btn btn-blue btn-sm" data-i18n="upiCopy">Copy ID</button>
           </div>
+
+          <div class="btn-row">
+            <a id="payInAppBtn" class="btn btn-green" href="#contact" hidden data-i18n="upiOpenApp">Open UPI App</a>
+            <a id="upiConfirmWaBtn" class="btn btn-white-outline" href="https://wa.me/917277664545" target="_blank" rel="noopener" data-i18n="upiSendShot">Send Screenshot on WhatsApp</a>
+          </div>
+        </div>
+
+        <div class="qr-card">
+          <div class="qr-head">
+            <strong id="upiCardTitle">JP Multi Shop</strong>
+            <span class="qr-pill-green" data-i18n="upiSecure">Direct UPI</span>
+          </div>
+          <div class="qr-box">
+            <div id="qrPlaceholder" class="qr-empty">
+              <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <rect x="6" y="6" width="20" height="20" rx="3" stroke="currentColor" stroke-width="4"/>
+                <rect x="13" y="13" width="6" height="6" fill="currentColor"/>
+                <rect x="38" y="6" width="20" height="20" rx="3" stroke="currentColor" stroke-width="4"/>
+                <rect x="45" y="13" width="6" height="6" fill="currentColor"/>
+                <rect x="6" y="38" width="20" height="20" rx="3" stroke="currentColor" stroke-width="4"/>
+                <rect x="13" y="45" width="6" height="6" fill="currentColor"/>
+                <rect x="38" y="38" width="8" height="8" fill="currentColor"/>
+                <rect x="50" y="38" width="8" height="8" fill="currentColor"/>
+                <rect x="38" y="50" width="8" height="8" fill="currentColor"/>
+                <rect x="50" y="50" width="8" height="8" fill="currentColor"/>
+              </svg>
+              <strong data-i18n="qrPendingTitle">QR Ready to Activate</strong>
+              <p data-i18n="qrPendingDesc">Add your real UPI ID or standee image in config.js to turn on live scanning.</p>
+              <a id="askQrWaBtn" class="btn btn-green btn-sm" href="https://wa.me/917277664545" target="_blank" rel="noopener" data-i18n="qrAskWa">Ask QR on WhatsApp</a>
+            </div>
+            <div id="qrCanvas" hidden></div>
+            <img id="qrCustomImg" alt="JP Multi Shop UPI QR Code" hidden />
+          </div>
+          <p class="qr-note" id="qrAmountHint" data-i18n="qrHint">Never share your UPI PIN or OTP with anyone.</p>
         </div>
       </div>
     </section>
 
-    <!-- Form Fill-Up Checklist + Service Time Guide -->
-    <section class="section reveal" id="forms">
+    <!-- Tabbed Form Guide + Checklists + Fees (keeps page ultra-clean!) -->
+    <section class="section" id="forms">
       <div class="container">
-        <div class="section-head">
-          <span class="eyebrow" data-i18n="formEyebrow">Save a Second Trip</span>
-          <h2 data-i18n="formTitle">Form Fill-Up Guide &amp; Document Checklist</h2>
-          <p class="section-desc" data-i18n="formDesc">Pick your service to tick off required documents before visiting, and check typical processing times.</p>
-        </div>
-
-        <div class="forms-grid">
-          <div class="checklist-card">
-            <div class="checklist-tabs" role="tablist" aria-label="Document checklists">
-              <button type="button" class="check-tab is-active" data-check="aeps" role="tab" aria-selected="true" data-i18n="chkAeps">Cash Withdrawal</button>
-              <button type="button" class="check-tab" data-check="exam" role="tab" aria-selected="false" data-i18n="chkExam">Exam / Job</button>
-              <button type="button" class="check-tab" data-check="pan" role="tab" aria-selected="false" data-i18n="chkPan">PAN Card</button>
-              <button type="button" class="check-tab" data-check="scholarship" role="tab" aria-selected="false" data-i18n="chkSch">Scholarship</button>
-            </div>
-
-            <h3 id="checklistTitle">Cash Withdrawal (AEPS / Card)</h3>
-            <ul class="checklist-items" id="checklistItems"></ul>
-            <p class="checklist-tip" id="checklistTip"></p>
-            <button type="button" class="btn btn-primary btn-sm" id="checklistCta" data-i18n="chkBtn">Confirm on WhatsApp</button>
-          </div>
-
-          <div class="fees-card">
-            <h3 data-i18n="feeTitle">Typical Service Time &amp; Fee Guide</h3>
-            <div class="fee-table-wrap">
-              <table class="fee-table">
-                <thead>
-                  <tr>
-                    <th data-i18n="feeCol1">Service</th>
-                    <th data-i18n="feeCol2">Time</th>
-                    <th data-i18n="feeCol3">Charge</th>
-                  </tr>
-                </thead>
-                <tbody id="feeTableBody"></tbody>
-              </table>
-            </div>
-            <p class="tiny-note" data-i18n="feeNote">*Official government portal fees are separate. Call or WhatsApp to confirm exact charges.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Visual Gallery -->
-    <section class="section section-alt reveal" id="gallery">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow" data-i18n="galEyebrow">Inside JP Multi Shop</span>
-          <h2 data-i18n="galTitle">One Counter, Every Everyday Need</h2>
-        </div>
-
-        <div class="gallery-grid">
-          <figure class="gallery-item">
-            <img src="images/csc-services.svg" alt="Cash withdrawal, form fill-up, recharge, and printing services" />
-            <figcaption data-i18n="gal1">Cash, Online Forms &amp; Recharge</figcaption>
-          </figure>
-          <figure class="gallery-item">
-            <img src="images/footwear.svg" alt="Slippers, sandals, school shoes and sports shoes" />
-            <figcaption data-i18n="gal2">Slippers, Sandals &amp; Shoes</figcaption>
-          </figure>
-          <figure class="gallery-item">
-            <img src="images/stationery.svg" alt="School notebooks, pens, geometry kits and office supplies" />
-            <figcaption data-i18n="gal3">School &amp; Office Stationery</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- Customer Reviews -->
-    <section class="section reveal" id="reviews">
-      <div class="container">
-        <div class="section-head section-head-split">
+        <div class="section-head split-head">
           <div>
-            <span class="eyebrow" data-i18n="revEyebrow">Community Trust</span>
-            <h2 data-i18n="revTitle">What Local Customers Say</h2>
-            <p class="section-desc" data-i18n="revDesc">Visited JP Multi Shop recently? Your feedback helps neighbors find trusted local service.</p>
+            <span class="eyebrow text-red" data-i18n="formEyebrow">Smart Desk</span>
+            <h2 data-i18n="formTitle">Form Checklist &amp; Service Guide</h2>
+            <p class="section-desc" data-i18n="formDesc">Switch tabs to tick required documents or check processing times before you visit.</p>
           </div>
-          <a id="rateGoogleBtn" class="btn btn-primary btn-sm" href="https://maps.app.goo.gl/c7LfLahf9LGsqADQA" target="_blank" rel="noopener" data-i18n="revBtn">
-            Rate Us on Google &#9733;
-          </a>
+          <div class="seg-tabs" role="tablist" aria-label="Smart desk tabs">
+            <button type="button" class="seg-tab is-active" data-desk="checklist" role="tab" aria-selected="true" data-i18n="tabChk">Document Checklist</button>
+            <button type="button" class="seg-tab" data-desk="fees" role="tab" aria-selected="false" data-i18n="tabFees">Time &amp; Fee Guide</button>
+            <button type="button" class="seg-tab" data-desk="reviews" role="tab" aria-selected="false" data-i18n="tabReviews">Reviews</button>
+            <button type="button" class="seg-tab" data-desk="faq" role="tab" aria-selected="false" data-i18n="tabFaq">FAQ</button>
+          </div>
         </div>
 
-        <div class="reviews-grid" id="reviewsGrid"></div>
+        <!-- Tab 1: Document Checklist -->
+        <div class="desk-panel" id="desk-checklist">
+          <div class="check-pills" role="tablist" aria-label="Select service checklist">
+            <button type="button" class="chip is-active" data-check="aeps" role="tab" aria-selected="true" data-i18n="chkAeps">Cash Withdrawal</button>
+            <button type="button" class="chip" data-check="exam" role="tab" aria-selected="false" data-i18n="chkExam">Exam / Job</button>
+            <button type="button" class="chip" data-check="pan" role="tab" aria-selected="false" data-i18n="chkPan">PAN Card</button>
+            <button type="button" class="chip" data-check="scholarship" role="tab" aria-selected="false" data-i18n="chkSch">Scholarship</button>
+          </div>
+          <div class="panel-card">
+            <div class="panel-head-row">
+              <h3 id="checklistTitle">Cash Withdrawal (AEPS / Card)</h3>
+              <button type="button" class="btn btn-blue btn-sm" id="checklistTokenBtn" data-i18n="chkToken">Get Visit Token</button>
+            </div>
+            <ul class="check-list" id="checklistItems"></ul>
+            <p class="alert-strip" id="checklistTip"></p>
+          </div>
+        </div>
+
+        <!-- Tab 2: Time & Fee Guide -->
+        <div class="desk-panel" id="desk-fees" hidden>
+          <div class="panel-card table-wrap">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th data-i18n="feeCol1">Service</th>
+                  <th data-i18n="feeCol2">Typical Time</th>
+                  <th data-i18n="feeCol3">Charge</th>
+                </tr>
+              </thead>
+              <tbody id="feeTableBody"></tbody>
+            </table>
+            <p class="footnote" data-i18n="feeNote">*Official government portal fees are separate. Confirm exact rate at the counter or WhatsApp.</p>
+          </div>
+        </div>
+
+        <!-- Tab 3: Customer Reviews -->
+        <div class="desk-panel" id="desk-reviews" hidden>
+          <div class="reviews-grid" id="reviewsGrid"></div>
+          <div class="center-cta">
+            <a id="rateGoogleBtn" class="btn btn-black btn-sm" href="https://maps.app.goo.gl/c7LfLahf9LGsqADQA" target="_blank" rel="noopener" data-i18n="revBtn">Rate JP Multi Shop on Google</a>
+          </div>
+        </div>
+
+        <!-- Tab 4: FAQ -->
+        <div class="desk-panel" id="desk-faq" hidden>
+          <div class="faq-list" id="faqList"></div>
+        </div>
       </div>
     </section>
 
-    <!-- FAQ -->
-    <section class="section section-alt reveal" id="faq">
-      <div class="container container-narrow">
-        <div class="section-head section-head-center">
-          <span class="eyebrow" data-i18n="faqEyebrow">Quick Answers</span>
-          <h2 data-i18n="faqTitle">Frequently Asked Questions</h2>
+    <!-- Contact & Location -->
+    <section class="section section-alt" id="contact">
+      <div class="container contact-layout">
+        <div>
+          <span class="eyebrow text-green" data-i18n="cntEyebrow">Location &amp; Contact</span>
+          <h2 data-i18n="cntTitle">Visit JP Multi Shop</h2>
+
+          <div class="contact-cards">
+            <div class="mini-info">
+              <small data-i18n="cntAddr">Address</small>
+              <strong>Karjhousa, Banka, Bihar</strong>
+            </div>
+            <div class="mini-info">
+              <small data-i18n="cntHours">Hours</small>
+              <strong id="hoursText">Mon – Sun · 9:00 AM – 9:00 PM</strong>
+            </div>
+            <div class="mini-info">
+              <small data-i18n="cntPhone">Call &amp; WhatsApp</small>
+              <strong><a href="tel:+917277664545" class="text-blue">+91 72776 64545</a></strong>
+            </div>
+          </div>
+
+          <div class="map-frame">
+            <iframe
+              id="googleMapFrame"
+              title="JP Multi Shop map — Karjhousa, Banka, Bihar"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              src="https://maps.google.com/maps?q=Karjhousa,Banka,Bihar&t=&z=14&ie=UTF8&iwloc=&output=embed"
+            ></iframe>
+          </div>
+
+          <div class="btn-row">
+            <a id="directionsBtn" class="btn btn-black btn-sm" href="https://maps.app.goo.gl/c7LfLahf9LGsqADQA" target="_blank" rel="noopener" data-i18n="btnDirections">Google Maps</a>
+            <a class="btn btn-green btn-sm" href="https://wa.me/917277664545" target="_blank" rel="noopener" id="contactWaBtn">WhatsApp</a>
+            <a class="btn btn-outline btn-sm" href="tel:+917277664545" data-i18n="btnCall">Call Now</a>
+          </div>
         </div>
 
-        <div class="faq-list" id="faqList"></div>
-      </div>
-    </section>
+        <div class="panel-card">
+          <h3 data-i18n="reqTitle">Quick Inquiry / Visit Booking</h3>
+          <p class="panel-sub" data-i18n="reqSub">Send directly to WhatsApp or generate a printable Token Slip (`JP-XXXX`).</p>
 
-    <!-- Location, Map & Quick Request Form -->
-    <section class="section reveal" id="contact">
-      <div class="container">
-        <div class="contact-grid">
-          <div class="contact-info">
-            <span class="eyebrow" data-i18n="cntEyebrow">Visit or Contact Us</span>
-            <h2 data-i18n="cntTitle">Find JP Multi Shop</h2>
-
-            <div class="info-list">
-              <div class="info-row">
-                <span class="info-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none"><path d="M12 21C16.5 16.5 19 13 19 9.5C19 5.6 15.9 2.5 12 2.5C8.1 2.5 5 5.6 5 9.5C5 13 7.5 16.5 12 21Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9.5" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>
-                </span>
-                <div>
-                  <strong data-i18n="cntAddrLabel">Address</strong>
-                  <p data-config="addressLine1">Karjhousa</p>
-                  <p data-config="addressLine2">Banka, Bihar</p>
-                </div>
+          <form id="requestForm" novalidate>
+            <div class="field">
+              <label for="custName" data-i18n="lblName">Your Name</label>
+              <input type="text" id="custName" placeholder="e.g., Rahul Kumar" required />
+            </div>
+            <div class="field-two">
+              <div class="field">
+                <label for="custPhone" data-i18n="lblPhone">Phone (optional)</label>
+                <input type="tel" id="custPhone" placeholder="e.g., 98765 43210" />
               </div>
-
-              <div class="info-row">
-                <span class="info-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7V12L15.5 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                </span>
-                <div>
-                  <strong data-i18n="cntHoursLabel">Opening Hours</strong>
-                  <p id="hoursText">Mon – Sun: 9:00 AM – 9:00 PM</p>
-                </div>
-              </div>
-
-              <div class="info-row">
-                <span class="info-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none"><path d="M6.6 3.5H10L11.5 8L9.2 9.6C10.3 11.9 12.1 13.7 14.4 14.8L16 12.5L20.5 14V17.4C20.5 19.1 19.1 20.5 17.4 20.5C9.8 20.5 3.5 14.2 3.5 6.6C3.5 4.9 4.9 3.5 6.6 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-                </span>
-                <div>
-                  <strong data-i18n="cntPhoneLabel">Phone &amp; WhatsApp</strong>
-                  <p><a class="contact-link" data-config="phoneDisplay" data-config-href="phoneHref" href="tel:+917277664545">+91 72776 64545</a></p>
-                </div>
+              <div class="field">
+                <label for="serviceType" data-i18n="lblService">Service</label>
+                <select id="serviceType">
+                  <option value="Cash Withdrawal">Cash Withdrawal</option>
+                  <option value="Stationery Items">Stationery Items</option>
+                  <option value="Slippers & Shoes">Slippers &amp; Shoes</option>
+                  <option value="Mobile / DTH Recharge">Mobile / DTH Recharge</option>
+                  <option value="Online Form Fill-Up">Online Form Fill-Up</option>
+                  <option value="Print / Xerox / Lamination">Print / Xerox / Lamination</option>
+                  <option value="Money Transfer / Bill Pay">Money Transfer / Bill Pay</option>
+                  <option value="Photo Crop & Ticket Help">Photo Crop &amp; Ticket Help</option>
+                </select>
               </div>
             </div>
-
-            <div class="map-embed-wrap">
-              <iframe
-                id="googleMapFrame"
-                title="JP Multi Shop location map in Karjhousa, Banka, Bihar"
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-                src="https://maps.google.com/maps?q=Karjhousa,Banka,Bihar&t=&z=14&ie=UTF8&iwloc=&output=embed"
-              ></iframe>
+            <div class="field">
+              <label for="custMessage" data-i18n="lblDetails">Message / Size / List</label>
+              <textarea id="custMessage" rows="3" placeholder="Write details here..." required></textarea>
             </div>
-
-            <div class="contact-buttons">
-              <a class="btn btn-primary btn-sm" id="directionsBtn" href="https://maps.app.goo.gl/c7LfLahf9LGsqADQA" target="_blank" rel="noopener" data-i18n="btnDirections">Open Google Maps</a>
-              <a class="btn btn-outline btn-sm" data-config-href="phoneHref" href="tel:+917277664545" data-i18n="btnCall">Call Now</a>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-green" data-i18n="btnSendWa">Send WhatsApp</button>
+              <button type="button" id="genInquiryTokenBtn" class="btn btn-black" data-i18n="btnCreateToken">Generate Token</button>
             </div>
-          </div>
-
-          <div class="request-card">
-            <h3 data-i18n="reqTitle">Send a Quick Message</h3>
-            <p class="request-sub" data-i18n="reqSub">Ask about cash availability, shoe size, recharge plan, or form deadline — straight to WhatsApp.</p>
-
-            <form id="requestForm" novalidate>
-              <div class="form-row">
-                <label for="custName" data-i18n="lblName">Your Name</label>
-                <input type="text" id="custName" placeholder="e.g., Rahul Kumar" required />
-              </div>
-
-              <div class="form-two">
-                <div class="form-row">
-                  <label for="custPhone" data-i18n="lblPhone">Phone (optional)</label>
-                  <input type="tel" id="custPhone" placeholder="e.g., 98765 43210" />
-                </div>
-                <div class="form-row">
-                  <label for="serviceType" data-i18n="lblService">Service Needed</label>
-                  <select id="serviceType">
-                    <option value="Cash Withdrawal">Cash Withdrawal</option>
-                    <option value="Stationery Items">Stationery Items</option>
-                    <option value="Slippers & Shoes">Slippers &amp; Shoes</option>
-                    <option value="Mobile / DTH Recharge">Mobile / DTH Recharge</option>
-                    <option value="Online Form Fill-Up">Online Form Fill-Up</option>
-                    <option value="Print / Xerox / Lamination">Print / Xerox / Lamination</option>
-                    <option value="Money Transfer / Bill Pay">Money Transfer / Bill Pay</option>
-                    <option value="Photo / Ticket Help">Photo / Ticket Help</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="form-row">
-                <label for="custMessage" data-i18n="lblDetails">Details / Items / Size</label>
-                <textarea id="custMessage" rows="4" placeholder="Write your message, shoe size, notebook list, or form name..." required></textarea>
-              </div>
-
-              <div class="form-actions">
-                <button type="submit" class="btn btn-primary btn-block" data-i18n="btnSendWa">Send on WhatsApp</button>
-                <button type="button" class="btn btn-outline" id="copyMsgBtn" data-i18n="btnCopy">Copy</button>
-              </div>
-              <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
-            </form>
-          </div>
+            <p class="form-msg" id="formFeedback" role="status" aria-live="polite"></p>
+          </form>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Footer -->
+  <!-- Minimal Black Footer -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div>
-        <strong class="footer-brand">JP Multi Shop</strong>
-        <p class="footer-tag" data-i18n="footerTag">Karjhousa, Banka, Bihar • +91 72776 64545</p>
+      <div class="footer-brand-row">
+        <span class="rgb-dots" aria-hidden="true"><i class="dot-red"></i><i class="dot-green"></i><i class="dot-blue"></i></span>
+        <strong>JP Multi Shop</strong>
+        <span class="footer-sep">·</span>
+        <span>Karjhousa, Banka, Bihar · +91 72776 64545</span>
       </div>
       <div class="footer-links">
-        <a href="#catalog" data-i18n="navCatalog">Shop</a>
-        <a href="#recharge" data-i18n="navRecharge">Recharge</a>
+        <a href="#catalog" data-i18n="navShop">Shop</a>
         <a href="#services" data-i18n="navServices">Services</a>
+        <a href="#recharge" data-i18n="navRecharge">Recharge</a>
         <a href="#upi" data-i18n="navPay">Pay UPI</a>
         <a href="#contact" data-i18n="navContact">Contact</a>
       </div>
-      <p class="footer-copy">&copy; <span id="year">2026</span> JP Multi Shop. All rights reserved.</p>
+      <small>&copy; <span id="year">2026</span> JP Multi Shop</small>
     </div>
   </footer>
 
-  <!-- Slide-Over WhatsApp Order Cart Drawer -->
-  <div class="cart-backdrop" id="cartBackdrop" hidden></div>
-  <aside class="cart-drawer" id="cartDrawer" aria-label="Order cart" aria-hidden="true">
-    <div class="cart-head">
+  <!-- Slide-Over Cart Drawer -->
+  <div class="overlay" id="cartBackdrop" hidden></div>
+  <aside class="drawer" id="cartDrawer" aria-label="Cart drawer" aria-hidden="true">
+    <div class="drawer-head">
       <div>
-        <h3 data-i18n="cartTitle">Your Order List</h3>
-        <span data-i18n="cartSub">Send directly to JP Multi Shop on WhatsApp</span>
+        <h3 data-i18n="cartTitle">Order Cart</h3>
+        <small data-i18n="cartSub">Build your list &amp; get a Token Slip or WhatsApp order</small>
       </div>
-      <button type="button" id="cartCloseBtn" class="cart-close" aria-label="Close cart">&times;</button>
+      <button type="button" id="cartCloseBtn" class="close-x" aria-label="Close">&times;</button>
     </div>
-
-    <div class="cart-body" id="cartBody"></div>
-
-    <div class="cart-foot">
-      <div class="form-row">
-        <label for="cartNote" data-i18n="cartNoteLabel">Note (shoe size, color, pickup time)</label>
-        <input type="text" id="cartNote" placeholder="e.g., Slippers size 8, coming at 5 PM" />
+    <div class="drawer-body" id="cartBody"></div>
+    <div class="drawer-foot">
+      <div class="field">
+        <label for="cartNote" data-i18n="cartNoteLabel">Size / Color / Pickup Note</label>
+        <input type="text" id="cartNote" placeholder="e.g., Slipper size 8, black" />
       </div>
-      <div class="cart-total-row">
+      <div class="total-line">
         <span data-i18n="cartTotal">Estimated Total*</span>
         <strong id="cartTotal">₹0</strong>
       </div>
-      <button type="button" id="cartCheckoutBtn" class="btn btn-primary btn-block" data-i18n="cartSendBtn">Send Order on WhatsApp</button>
-      <button type="button" id="cartClearBtn" class="btn-link" data-i18n="cartClear">Clear Cart</button>
+      <div class="stack-btns">
+        <button type="button" id="cartTokenBtn" class="btn btn-black btn-block" data-i18n="cartTokenBtn">Generate Token Receipt</button>
+        <button type="button" id="cartCheckoutBtn" class="btn btn-green btn-block" data-i18n="cartWaBtn">Send Order on WhatsApp</button>
+        <button type="button" id="cartClearBtn" class="link-danger" data-i18n="cartClear">Clear Cart</button>
+      </div>
     </div>
   </aside>
 
-  <!-- Toast Notification -->
+  <!-- Smart Global Search Modal (Ctrl+K) -->
+  <div class="modal-backdrop" id="searchModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-label="Search JP Multi Shop">
+      <div class="search-modal-head">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="search" id="globalSearchInput" placeholder="Search products, services, Jio/Airtel, PAN card..." autofocus />
+        <button type="button" id="modalVoiceBtn" class="voice-btn" title="Voice Search" aria-label="Voice search">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11.5C5.5 15.1 8.4 18 12 18C15.6 18 18.5 15.1 18.5 11.5M12 18V21.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" id="searchCloseBtn" class="close-x" aria-label="Close search">&times;</button>
+      </div>
+      <div class="search-results" id="globalSearchResults"></div>
+    </div>
+  </div>
+
+  <!-- Token Receipt Slip Modal (Printable!) -->
+  <div class="modal-backdrop" id="tokenModal" hidden>
+    <div class="modal-box modal-narrow" role="dialog" aria-modal="true" aria-label="Token Receipt Slip">
+      <div class="modal-head">
+        <strong data-i18n="tokSlipTitle">JP Multi Shop Token Slip</strong>
+        <button type="button" id="tokenCloseBtn" class="close-x" aria-label="Close">&times;</button>
+      </div>
+      <div class="receipt-paper" id="receiptContent"></div>
+      <div class="modal-actions no-print">
+        <button type="button" id="tokenWaBtn" class="btn btn-green btn-sm" data-i18n="tokWa">Send to WhatsApp</button>
+        <button type="button" id="tokenPrintBtn" class="btn btn-black btn-sm" data-i18n="tokPrint">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Saved Tokens Modal -->
+  <div class="modal-backdrop" id="myTokensModal" hidden>
+    <div class="modal-box modal-narrow" role="dialog" aria-modal="true" aria-label="My saved tokens">
+      <div class="modal-head">
+        <strong data-i18n="myTokTitle">My Saved Tokens</strong>
+        <button type="button" id="myTokensCloseBtn" class="close-x" aria-label="Close">&times;</button>
+      </div>
+      <div class="tokens-list" id="myTokensList"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Mobile Sticky Bottom Action Bar -->
-  <nav class="mobile-action-bar" aria-label="Quick actions">
-    <a class="mab-item" data-config-href="phoneHref" href="tel:+917277664545" data-i18n="mCall">Call</a>
-    <a class="mab-item" href="#upi" data-i18n="mPay">Pay UPI</a>
-    <button type="button" class="mab-item" id="mobileCartBtn">
+  <!-- Mobile Bottom Bar -->
+  <nav class="mobile-bar" aria-label="Quick actions">
+    <a href="tel:+917277664545" class="mb-item" data-i18n="mCall">Call</a>
+    <a href="#upi" class="mb-item mb-blue" data-i18n="mPay">Pay</a>
+    <button type="button" id="mobileCartBtn" class="mb-item mb-red">
       <span data-i18n="mCart">Cart</span> (<span id="mobileCartCount">0</span>)
     </button>
-    <a class="mab-item mab-primary" id="mobileWaBtn" href="https://wa.me/917277664545" target="_blank" rel="noopener">WhatsApp</a>
+    <a id="mobileWaBtn" href="https://wa.me/917277664545" target="_blank" rel="noopener" class="mb-item mb-green">WhatsApp</a>
   </nav>
 
-  <!-- Optional lightweight QR code generator for instant live UPI QR once upiId is set -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="config.js"></script>
   <script src="script.js"></script>
