@@ -1,11 +1,11 @@
 {
   "name": "JP Multi Shop — Karjhousa, Banka",
   "short_name": "JP Multi Shop",
-  "description": "Cash withdrawal, stationery, slippers & shoes, mobile/DTH recharge, and online form fill-up in Karjhousa, Banka, Bihar.",
+  "description": "Cash withdrawal, stationery, slippers & shoes, mobile/DTH recharge, print & online form fill-up in Karjhousa, Banka, Bihar.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f6f4ef",
-  "theme_color": "#0b3d4a",
+  "background_color": "#ffffff",
+  "theme_color": "#0a0a0a",
   "icons": [
     {
       "src": "images/favicon.svg",
