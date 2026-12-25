@@ -463,6 +463,33 @@ p { margin: 0; }
 
 .panel-border-green { border-top: 3px solid var(--green); }
 
+/* ---------- Live Order Status Tracker ---------- */
+.tracker-card {
+  margin-top: 1.05rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.95rem 1rem;
+}
+.tracker-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.65rem; }
+.tracker-head strong { font-size: 0.88rem; font-weight: 800; }
+.tracker-row { display: flex; gap: 0.5rem; }
+.tracker-row input {
+  flex: 1; min-width: 0; border: 1.5px solid var(--border); background: var(--bg); color: var(--ink);
+  border-radius: 10px; padding: 0.52rem 0.78rem; font-size: 0.86rem; text-transform: uppercase;
+}
+.tracker-row input:focus { outline: none; border-color: var(--blue); }
+.tracker-result {
+  margin-top: 0.7rem; padding: 0.7rem 0.85rem; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg-alt); font-size: 0.84rem; line-height: 1.45;
+}
+.tracker-result[hidden] { display: none; }
+.trk-status { display: inline-block; font-size: 0.72rem; font-weight: 800; padding: 0.16rem 0.52rem; border-radius: 999px; margin-left: 0.4rem; }
+.st-pending { background: var(--blue-soft); color: var(--blue); }
+.st-paid, .st-processing { background: var(--blue-soft); color: var(--blue); }
+.st-success { background: var(--green-soft); color: var(--green); }
+.st-failed { background: var(--red-soft); color: var(--red); }
+
 /* ---------- Relipay Distributor Section ---------- */
 .relipay-layout { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: clamp(1.6rem, 4vw, 3rem); align-items: start; }
 .relipay-brand-row { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
