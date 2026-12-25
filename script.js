@@ -23,16 +23,26 @@
     try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
   }
 
+  let activeRechargeToken = null;
+
+  const OP_LOGOS = {
+    Jio: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#2563eb"/><text x="24" y="30" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="16" fill="#ffffff" letter-spacing="-0.5">Jio</text><circle cx="35.5" cy="14" r="3" fill="#dc2626"/></svg>`,
+    Airtel: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="14" fill="#dc2626"/><text x="24" y="29" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="13.5" fill="#ffffff" letter-spacing="-0.4">airtel</text></svg>`,
+    Vi: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="14" fill="#0a0a0a"/><text x="23" y="31" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="20" fill="#dc2626">V</text><text x="32.5" y="31" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="19" fill="#ffffff">i</text><circle cx="33" cy="14" r="2.8" fill="#dc2626"/></svg>`,
+    BSNL: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/><path d="M13 18C18 12 30 12 35 18" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/><text x="24" y="30" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="11.5" fill="#2563eb" letter-spacing="0.2">BSNL</text></svg>`,
+    DTH: `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="14" fill="#16a34a"/><rect x="11" y="14" width="26" height="17" rx="3" stroke="#ffffff" stroke-width="2.6"/><path d="M19 35H29M24 31V35" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/></svg>`
+  };
+
   // ---------- I18N Dictionary ----------
   const I18N = {
     en: {
-      navShop: "Shop", navServices: "Services", navRecharge: "Recharge", navPay: "Pay UPI", navForms: "Forms", navContact: "Contact",
+      navShop: "Shop", navServices: "Services", navRecharge: "Recharge", navRelipay: "Relipay ID", navPay: "Pay UPI", navForms: "Forms", navContact: "Contact",
       searchShort: "Search",
       heroTitle: "One Modern Shop.\nEvery Daily Need.",
       heroSub: "Cash withdrawal, school & office stationery, slippers & shoes, mobile/DTH recharge, print & online form fill-up in Karjhousa, Banka, Bihar.",
       searchPlaceholder: "Search notebooks, slippers, Jio recharge, PAN card...",
       btnBrowse: "Browse Catalog", btnGetToken: "Get Visit Token", btnPayUpi: "Pay UPI",
-      b1Tag: "Banking", b1Title: "Cash Withdrawal", b1Sub: "AEPS Fingerprint & ATM Card · All Banks",
+      b1Tag: "AEPS · Relipay", b1Title: "Cash & Relipay ID", b1Sub: "AEPS Withdrawal · ATM · Become Retailer",
       b2Tag: "Instant", b2Title: "Recharge & Bills", b2Sub: "Jio · Airtel · Vi · BSNL · DTH · Power",
       b3Tag: "Retail", b3Title: "Slippers & Shoes", b3Sub: "Daily Slippers · School & Sports Shoes",
       b4Tag: "Online Desk", b4Title: "Forms & Stationery", b4Sub: "Govt Exams · PAN · Print · Notebooks",
@@ -45,11 +55,23 @@
       srvDesc: "Color-coded for speed: Green for Banking & Payments, Blue for Online Desk, Red for Retail & Print.",
       bookSvc: "Book / Ask →",
       rechEyebrow: "Instant Recharge", rechTitle: "Mobile, DTH & Bill Finder",
-      rechDesc: "Select your operator, tap a quick plan amount (or type any amount), and send straight to WhatsApp or open UPI payment.",
+      rechDesc: "Pick your operator logo, enter your number & amount, pay via UPI, and share the Order ID/UTR on WhatsApp for fast processing from our partner portal.",
       rechNote: "*Confirm latest operator plan validity & benefits on WhatsApp before payment.",
       rechCardTitle: "Recharge Order", rechNumMobile: "10-Digit Mobile Number", rechNumDth: "DTH Subscriber / Customer ID",
-      rechAmtLabel: "Amount (₹)", rechOp: "Operator", rechAmt: "Amount",
-      rechWa: "Send on WhatsApp", rechToken: "Create Token Slip", rechUpi: "Pay via UPI",
+      rechAmtLabel: "Amount (₹)", rechUtrLabel: "UPI UTR / Ref (optional)", rechOp: "Operator", rechAmt: "Amount",
+      rechStartUpi: "1. Generate Order & Pay UPI", rechWa: "2. Send Order / UTR on WhatsApp", rechToken: "View Token Receipt",
+      rechFlowNote: "2-Step Fast Flow: 1) Generate Order & Pay via UPI → 2) Send Order ID/UTR on WhatsApp so we recharge instantly from our partner portal.",
+      rpTag: "RNFI Distributor Desk", rpTitle: "Get Your Own Relipay AEPS Retailer ID",
+      rpDesc: "Run a mini-bank at your own shop! JP Multi Shop distributes Relipay (RNFI) Retailer IDs so you can offer Aadhaar Cash Withdrawal (AEPS), Micro ATM, Money Transfer, Recharge, Bill Payments & PAN services and earn commission on every transaction.",
+      rpF1: "AEPS Cash Withdrawal", rpF1Sub: "Aadhaar fingerprint & mini statement",
+      rpF2: "DMT & BBPS Bills", rpF2Sub: "Money transfer, recharge & utility bills",
+      rpF3: "mATM, PAN & Travel", rpF3Sub: "Card swipe, PAN card & ticket booking",
+      rpF4: "Fast Local Support", rpF4Sub: "Onboarding help right in Karjhousa",
+      rpDocsTitle: "Documents Needed for Retailer ID:",
+      rpD1: "Aadhaar Card", rpD2: "PAN Card", rpD3: "Bank Passbook / Cheque", rpD4: "Shop Name & Photo", rpD5: "Mobile & Email",
+      rpFormTitle: "Apply for Relipay ID", rpFormSub: "Send your details on WhatsApp to activate your Retailer ID quickly.",
+      rpLblName: "Full Name", rpLblPhone: "Mobile Number", rpLblShop: "Shop / Business Name", rpLblArea: "Village / Market / District",
+      rpBtnWa: "Apply on WhatsApp", rpBtnTok: "Generate Onboarding Token",
       upiEyebrow: "UPI Payment Hub", upiTitle: "Scan & Pay Directly",
       upiDesc: "Pay for recharges, stationery, slippers, shoes, or form fees using GPay, PhonePe, Paytm, or BHIM UPI.",
       upiAmtLabel: "Custom Amount (₹)", upiCopy: "Copy ID", upiOpenApp: "Open UPI App", upiSendShot: "Send Screenshot on WhatsApp",
@@ -78,13 +100,13 @@
       mCall: "Call", mPay: "Pay", mCart: "Cart"
     },
     hi: {
-      navShop: "सामान", navServices: "सेवाएँ", navRecharge: "रिचार्ज", navPay: "UPI पे", navForms: "फॉर्म", navContact: "संपर्क",
+      navShop: "सामान", navServices: "सेवाएँ", navRecharge: "रिचार्ज", navRelipay: "Relipay ID", navPay: "UPI पे", navForms: "फॉर्म", navContact: "संपर्क",
       searchShort: "खोजें",
       heroTitle: "एक आधुनिक दुकान।\nहर रोज़ की ज़रूरत।",
       heroSub: "करझौसा, बांका, बिहार में कैश निकासी, स्टेशनरी, चप्पल-जूते, मोबाइल/DTH रिचार्ज, प्रिंट और ऑनलाइन फॉर्म भरने की सुविधा।",
       searchPlaceholder: "कॉपी, चप्पल, Jio रिचार्ज, पैन कार्ड खोजें...",
       btnBrowse: "सामान देखें", btnGetToken: "विज़िट टोकन लें", btnPayUpi: "UPI भुगतान",
-      b1Tag: "बैंकिंग", b1Title: "कैश निकासी", b1Sub: "AEPS फिंगरप्रिंट व ATM कार्ड · सभी बैंक",
+      b1Tag: "AEPS · Relipay", b1Title: "कैश व Relipay ID", b1Sub: "AEPS निकासी · ATM · रिटेलर ID पाएँ",
       b2Tag: "तुरंत", b2Title: "रिचार्ज व बिल", b2Sub: "Jio · Airtel · Vi · BSNL · DTH · बिजली",
       b3Tag: "रिटेल", b3Title: "चप्पल व जूते", b3Sub: "डेली चप्पल · स्कूल व स्पोर्ट्स शूज़",
       b4Tag: "ऑनलाइन डेस्क", b4Title: "फॉर्म व स्टेशनरी", b4Sub: "सरकारी परीक्षा · PAN · प्रिंट · कॉपी",
@@ -97,11 +119,23 @@
       srvDesc: "हरा: बैंकिंग व भुगतान · नीला: ऑनलाइन डेस्क · लाल: रिटेल व प्रिंट।",
       bookSvc: "बुक करें / पूछें →",
       rechEyebrow: "तुरंत रिचार्ज", rechTitle: "मोबाइल, DTH व बिल फाइंडर",
-      rechDesc: "ऑपरेटर और राशि चुनकर सीधे व्हाट्सएप भेजें या UPI से भुगतान करें।",
+      rechDesc: "कंपनी का लोगो चुनें, नंबर और राशि डालें, UPI से भुगतान करें और ऑर्डर ID/UTR व्हाट्सएप पर भेजकर तुरंत रिचार्ज करवाएँ।",
       rechNote: "*भुगतान से पहले लेटेस्ट प्लान व्हाट्सएप पर कन्फर्म करें।",
       rechCardTitle: "रिचार्ज ऑर्डर", rechNumMobile: "10 अंकों का मोबाइल नंबर", rechNumDth: "DTH सब्सक्राइबर ID",
-      rechAmtLabel: "राशि (₹)", rechOp: "ऑपरेटर", rechAmt: "राशि",
-      rechWa: "व्हाट्सएप पर भेजें", rechToken: "टोकन स्लिप बनाएँ", rechUpi: "UPI भुगतान",
+      rechAmtLabel: "राशि (₹)", rechUtrLabel: "UPI UTR / रेफरेंस (वैकल्पिक)", rechOp: "ऑपरेटर", rechAmt: "राशि",
+      rechStartUpi: "1. ऑर्डर बनाएँ और UPI भुगतान करें", rechWa: "2. व्हाट्सएप पर ऑर्डर / UTR भेजें", rechToken: "टोकन रसीद देखें",
+      rechFlowNote: "2-स्टेप आसान तरीका: 1) ऑर्डर बनाकर UPI पे करें → 2) व्हाट्सएप पर ऑर्डर ID/UTR भेजें ताकि हम तुरंत रिचार्ज कर दें।",
+      rpTag: "RNFI डिस्ट्रीब्यूटर डेस्क", rpTitle: "अपनी Relipay AEPS रिटेलर ID पाएँ",
+      rpDesc: "अपनी दुकान को मिनी-बैंक बनाएँ! JP Multi Shop से Relipay (RNFI) रिटेलर ID लेकर आधार कैश निकासी (AEPS), मिनी ATM, मनी ट्रांसफर, रिचार्ज, बिल भुगतान व पैन कार्ड सेवा से हर ट्रांज़ैक्शन पर कमीशन कमाएँ।",
+      rpF1: "AEPS कैश निकासी", rpF1Sub: "आधार फिंगरप्रिंट व मिनी स्टेटमेंट",
+      rpF2: "DMT व BBPS बिल", rpF2Sub: "मनी ट्रांसफर, रिचार्ज व बिजली बिल",
+      rpF3: "mATM, PAN व टिकट", rpF3Sub: "कार्ड स्वाइप, पैन कार्ड व बुकिंग",
+      rpF4: "तेज़ स्थानीय सहायता", rpF4Sub: "करझौसा में तुरंत एक्टिवेशन मदद",
+      rpDocsTitle: "रिटेलर ID के लिए ज़रूरी कागज़ात:",
+      rpD1: "आधार कार्ड", rpD2: "पैन कार्ड", rpD3: "बैंक पासबुक / चेक", rpD4: "दुकान नाम व फोटो", rpD5: "मोबाइल व ईमेल",
+      rpFormTitle: "Relipay ID के लिए आवेदन करें", rpFormSub: "रिटेलर ID जल्दी चालू करने के लिए व्हाट्सएप पर जानकारी भेजें।",
+      rpLblName: "पूरा नाम", rpLblPhone: "मोबाइल नंबर", rpLblShop: "दुकान का नाम", rpLblArea: "गाँव / बाज़ार / ज़िला",
+      rpBtnWa: "व्हाट्सएप पर आवेदन करें", rpBtnTok: "ऑनबोर्डिंग टोकन बनाएँ",
       upiEyebrow: "UPI भुगतान केंद्र", upiTitle: "सीधे स्कैन और भुगतान करें",
       upiDesc: "GPay, PhonePe, Paytm या BHIM से रिचार्ज, स्टेशनरी, चप्पल-जूते व फॉर्म फीस भरें।",
       upiAmtLabel: "राशि (₹) (वैकल्पिक)", upiCopy: "ID कॉपी", upiOpenApp: "UPI ऐप खोलें", upiSendShot: "व्हाट्सएप पर स्क्रीनशॉट भेजें",
@@ -339,13 +373,17 @@
     });
   }
 
-  // ---------- Recharge Hub ----------
+  // ---------- Recharge Hub with Operator Logos & 2-Step UPI Flow ----------
   const rechNum = document.getElementById("rechNumber");
   const rechAmt = document.getElementById("rechAmount");
+  const rechUtr = document.getElementById("rechUtr");
   function renderOperators() {
     const wrap = document.getElementById("operatorTabs");
     wrap.innerHTML = Object.keys(cfg.rechargeOperators || {}).map((op) =>
-      `<button type="button" class="op-tab ${op === activeOperator ? "is-active" : ""}" data-op="${op}">${op}</button>`
+      `<button type="button" class="op-logo-card ${op === activeOperator ? "is-active" : ""}" data-op="${op}" role="tab" aria-selected="${op === activeOperator}">
+        ${OP_LOGOS[op] || ""}
+        <span>${op}</span>
+      </button>`
     ).join("");
     wrap.querySelectorAll("[data-op]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -362,6 +400,8 @@
     document.getElementById("rechNumberLabel").textContent = data.type === "dth" ? t("rechNumDth") : t("rechNumMobile");
     document.getElementById("rechSumOpVal").textContent = activeOperator;
     document.getElementById("rechSumAmtVal").textContent = `₹${rechAmt.value || 0}`;
+    const badge = document.getElementById("rechSelectedBadge");
+    if (badge) badge.textContent = activeOperator;
     const cur = Number(rechAmt.value || 0);
     const grid = document.getElementById("packGrid");
     grid.innerHTML = data.packs.map((pk) =>
@@ -372,19 +412,84 @@
     grid.querySelectorAll("[data-pk]").forEach((b) => b.addEventListener("click", () => { rechAmt.value = b.getAttribute("data-pk"); renderPacks(); }));
   }
   rechAmt?.addEventListener("input", renderPacks);
+  function makeRechargeOrderToken(showModal) {
+    const n = rechNum.value.trim();
+    if (!n) { toast(lang === "hi" ? "नंबर या ID लिखें" : "Enter mobile number or DTH ID"); rechNum.focus(); return null; }
+    const amt = Number(rechAmt.value || 0);
+    const utr = (rechUtr?.value || "").trim();
+    const note = utr ? `UTR/Ref: ${utr}` : "Pay via UPI, then send Order ID/UTR on WhatsApp";
+    const tok = {
+      id: makeTokenId(),
+      type: "Recharge Order",
+      items: [{ name: `${activeOperator} Recharge (${n})`, qty: 1, price: amt }],
+      total: amt,
+      note,
+      date: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+    };
+    activeRechargeToken = tok;
+    tokens.unshift(tok);
+    if (tokens.length > 20) tokens = tokens.slice(0, 20);
+    saveJson("jpTokens", tokens);
+    updateTokenBadge();
+    if (showModal) showTokenSlip(tok);
+    return tok;
+  }
+  document.getElementById("rechPayUpi")?.addEventListener("click", () => {
+    const tok = makeRechargeOrderToken(false);
+    if (!tok) return;
+    document.getElementById("upiAmount").value = rechAmt.value;
+    updateUpi();
+    toast(lang === "hi" ? `ऑर्डर ${tok.id} बना! अब UPI से पे करें` : `Order ${tok.id} ready! Pay ₹${rechAmt.value} via UPI below`);
+    document.getElementById("upi").scrollIntoView({ behavior: "smooth" });
+  });
   document.getElementById("rechSendWa")?.addEventListener("click", () => {
     const n = rechNum.value.trim();
     if (!n) { toast(lang === "hi" ? "नंबर या ID लिखें" : "Enter mobile number or DTH ID"); rechNum.focus(); return; }
-    window.open(waUrl(`Recharge Request\nOperator: ${activeOperator}\nNumber/ID: ${n}\nAmount: ₹${rechAmt.value}`), "_blank", "noopener");
+    const utr = (rechUtr?.value || "").trim();
+    const ordId = activeRechargeToken ? activeRechargeToken.id : "NEW";
+    const msg = [
+      `Recharge Order (${ordId})`,
+      `Operator: ${activeOperator}`,
+      `Number/ID: ${n}`,
+      `Amount: ₹${rechAmt.value}`,
+      utr ? `UPI UTR/Ref: ${utr}` : `Status: Ready to pay / confirm plan`
+    ].join("\n");
+    window.open(waUrl(msg), "_blank", "noopener");
   });
   document.getElementById("rechTokenBtn")?.addEventListener("click", () => {
-    const n = rechNum.value.trim() || "Walk-in";
-    createToken("Recharge", [{ name: `${activeOperator} Recharge (${n})`, qty: 1, price: Number(rechAmt.value || 0) }], "Confirm latest plan before payment");
+    if (activeRechargeToken) showTokenSlip(activeRechargeToken);
+    else makeRechargeOrderToken(true);
   });
-  document.getElementById("rechPayUpi")?.addEventListener("click", () => {
-    document.getElementById("upiAmount").value = rechAmt.value;
-    updateUpi();
-    document.getElementById("upi").scrollIntoView({ behavior: "smooth" });
+
+  // ---------- Relipay AEPS ID Application Form ----------
+  function getRelipayData() {
+    const name = (document.getElementById("rpName")?.value || "").trim();
+    const phone = (document.getElementById("rpPhone")?.value || "").trim();
+    const shop = (document.getElementById("rpShop")?.value || "").trim();
+    const area = (document.getElementById("rpArea")?.value || "").trim();
+    if (!name || !phone || !shop) {
+      toast(lang === "hi" ? "नाम, मोबाइल और दुकान का नाम भरें" : "Enter name, mobile & shop name");
+      return null;
+    }
+    return { name, phone, shop, area };
+  }
+  document.getElementById("relipayForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const d = getRelipayData();
+    if (!d) return;
+    const msg = [
+      `Relipay AEPS Retailer ID Request`,
+      `Name: ${d.name}`,
+      `Mobile: ${d.phone}`,
+      `Shop: ${d.shop}`,
+      d.area ? `Area: ${d.area}` : null
+    ].filter(Boolean).join("\n");
+    window.open(waUrl(msg), "_blank", "noopener");
+  });
+  document.getElementById("rpTokenBtn")?.addEventListener("click", () => {
+    const d = getRelipayData();
+    if (!d) return;
+    createToken("Relipay Retailer ID", [{ name: `${d.shop} — ${d.name}`, qty: 1, price: 0 }], `Mobile: ${d.phone}${d.area ? ` · ${d.area}` : ""} · Bring Aadhaar, PAN & Passbook`);
   });
 
   // ---------- Dynamic UPI Hub ----------
@@ -697,6 +802,9 @@
         hits.push({ title: `${op} Recharge`, sub: "Jump to Recharge Hub", badge: "Recharge", color: "blue", action: () => { activeOperator = op; renderOperators(); renderPacks(); closeSearch(); document.getElementById("recharge").scrollIntoView({ behavior: "smooth" }); } });
       }
     });
+    if (!q || "relipay rnfi aeps id distributor retailer mini bank".includes(q)) {
+      hits.push({ title: "Relipay AEPS Retailer ID", sub: "RNFI Distributor · Apply Online", badge: "Partner ID", color: "green", action: () => { closeSearch(); document.getElementById("relipay").scrollIntoView({ behavior: "smooth" }); } });
+    }
     const shown = hits.slice(0, 10);
     gResults.innerHTML = shown.length
       ? shown.map((h, i) => `<button type="button" class="sr-item" data-sr="${i}"><div><strong>${h.title}</strong><small>${h.sub}</small></div><span class="tag-pill tag-${h.color}">${h.badge}</span></button>`).join("")
